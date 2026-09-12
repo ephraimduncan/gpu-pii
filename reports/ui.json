@@ -1,0 +1,34 @@
+{
+  "builtConsumer": {
+    "module": "dist/lib/gpu-pii.js",
+    "text": "Email: consumer@example.com",
+    "prediction": {
+      "ok": true,
+      "value": [
+        {
+          "start": 0,
+          "end": 5,
+          "label": "EMAIL"
+        },
+        {
+          "start": 7,
+          "end": 27,
+          "label": "EMAIL"
+        }
+      ]
+    },
+    "offlineFetchBlocked": true
+  },
+  "demo": {
+    "nativePointerInput": true,
+    "workerInference": true,
+    "textPreserved": true,
+    "htmlInsertedAsText": true,
+    "scriptInjection": false,
+    "desktopScreenshot": "reports/demo-desktop.png",
+    "mobileScreenshot": "reports/demo-mobile.png",
+    "mobileViewport": 390,
+    "mobileScrollWidth": 390
+  },
+  "runtimeExceptions": []
+}

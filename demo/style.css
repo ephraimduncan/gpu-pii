@@ -1,0 +1,31 @@
+:root { font-family: system-ui, sans-serif; color: #202020; background: #fafafa; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin-inline: auto; padding: 4rem 1.5rem; }
+header { margin-block-end: 3rem; }
+.eyebrow { font: 0.85rem ui-monospace, monospace; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; letter-spacing: -0.04em; margin-block: 1rem; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 0; }
+p { max-width: 72ch; }
+section { margin-block: 2rem; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-block-end: 1rem; }
+#runtime { font-size: 0.8rem; color: #555; }
+label { display: block; font-size: 0.85rem; margin-block-end: 0.5rem; }
+textarea { width: 100%; resize: vertical; min-height: 12rem; border: 1px solid #888; border-radius: 8px; padding: 1rem; font: 1rem/1.65 ui-monospace, monospace; color: inherit; background: white; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1rem; }
+button { border: 1px solid #888; border-radius: 6px; padding: 0.65rem 1rem; min-height: 44px; font: inherit; font-weight: 600; cursor: pointer; color: #202020; background: white; }
+#detect { background: #202020; color: white; border-color: #202020; }
+button:disabled { opacity: 0.5; cursor: wait; }
+button:hover:not(:disabled) { box-shadow: 0 2px 5px #0002; }
+:focus-visible { outline: 3px solid #202020; outline-offset: 3px; }
+#status { font-size: 0.9rem; min-height: 1.5em; }
+#error { color: #a00000; }
+.result { border: 1px solid #bbb; border-radius: 8px; background: white; padding: 1rem; min-height: 5rem; white-space: pre-wrap; overflow-wrap: anywhere; margin-block-start: 1rem; }
+mark { background: #ddd; color: #111; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+ol { padding-inline-start: 1.5rem; }
+li { padding-block: 0.3rem; overflow-wrap: anywhere; font-size: 0.9rem; }
+li strong { font-size: 0.75rem; }
+footer { margin-block-start: 3rem; color: #555; font-size: 0.9rem; }
+summary { cursor: pointer; padding-block: 0.5rem; }
+@media (max-width: 40rem) { main { padding: 2rem 1rem; } }
+@media (prefers-reduced-motion: no-preference) { button:active:not(:disabled) { scale: 0.96; } }

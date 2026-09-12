@@ -1,0 +1,196 @@
+{
+  "dataset": {
+    "files": {
+      "test": {
+        "bytes": 150968398,
+        "download_method": "existing",
+        "path": "data/raw/nemotron-pii/test.parquet",
+        "sha256": "1a4b0512ecb5370f0992d29d0f9c07351e6de13f0d7ea33bb18cecb984780247",
+        "source_file": "data/test-00000-of-00001.parquet"
+      },
+      "train": {
+        "bytes": 156334329,
+        "download_method": "existing",
+        "path": "data/raw/nemotron-pii/train.parquet",
+        "sha256": "9cb1a88c339ab84ddbc35ccdde4f6bb713300f5585881f9e02b8db1e0dfdbece",
+        "source_file": "data/train-00000-of-00001.parquet"
+      }
+    },
+    "license": "CC BY 4.0",
+    "name": "NVIDIA Nemotron-PII",
+    "repository": "nvidia/Nemotron-PII",
+    "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+    "schema": [
+      "uid",
+      "domain",
+      "document_type",
+      "document_description",
+      "document_format",
+      "locale",
+      "text",
+      "spans",
+      "text_tagged"
+    ],
+    "schema_caveat": "The parquet spans column is a string representation of a list, not a nested parquet list.",
+    "urls": {
+      "test": "https://huggingface.co/datasets/nvidia/Nemotron-PII/resolve/b70ffaf5ff39e079776134c5bf4381f00a9fd1ed/data/test-00000-of-00001.parquet?download=true",
+      "train": "https://huggingface.co/datasets/nvidia/Nemotron-PII/resolve/b70ffaf5ff39e079776134c5bf4381f00a9fd1ed/data/train-00000-of-00001.parquet?download=true"
+    }
+  },
+  "generated": {
+    "counts": {
+      "test": 1000,
+      "train": 16000,
+      "validation": 1500
+    },
+    "safe_ranges": "Generated emails use .example domains. SSNs use invalid ranges. IPs use documentation ranges. Cards have invalid checksums.",
+    "seeds": {
+      "test": 63067,
+      "train": 41041,
+      "validation": 52051
+    }
+  },
+  "outputs": {
+    "test-generated": {
+      "labels": {
+        "ADDRESS": 128,
+        "DATE_OF_BIRTH": 128,
+        "EMAIL": 129,
+        "IP_ADDRESS": 128,
+        "PAYMENT_CARD": 128,
+        "PERSON": 129,
+        "PHONE": 129,
+        "US_SSN": 129
+      },
+      "path": "data/test-generated.jsonl",
+      "records": 1000,
+      "sha256": "e0ec5b5363cae5968f3237912fe12d8fb7d4d0a7a30f3cad70250d773dcc28ad"
+    },
+    "test-public": {
+      "labels": {
+        "ADDRESS": 341,
+        "DATE_OF_BIRTH": 333,
+        "EMAIL": 1164,
+        "IP_ADDRESS": 212,
+        "PAYMENT_CARD": 262,
+        "PERSON": 1894,
+        "PHONE": 481,
+        "US_SSN": 117
+      },
+      "path": "data/test-public.jsonl",
+      "records": 2000,
+      "sha256": "eb3ab6251cc363c1b1cfec51ad2f2dfb3051a98bcdae93e76fe28f5ef74a0b30"
+    },
+    "train": {
+      "labels": {
+        "ADDRESS": 5565,
+        "DATE_OF_BIRTH": 4596,
+        "EMAIL": 11964,
+        "IP_ADDRESS": 4978,
+        "PAYMENT_CARD": 3749,
+        "PERSON": 14987,
+        "PHONE": 7212,
+        "US_SSN": 3018
+      },
+      "path": "data/train.jsonl",
+      "records": 36000,
+      "sha256": "00e02e6a5c06d01167f9a57527758a919e4a8059e06d87ab9477a5f86c93e0bd"
+    },
+    "validation": {
+      "labels": {
+        "ADDRESS": 458,
+        "DATE_OF_BIRTH": 382,
+        "EMAIL": 908,
+        "IP_ADDRESS": 421,
+        "PAYMENT_CARD": 306,
+        "PERSON": 1185,
+        "PHONE": 536,
+        "US_SSN": 271
+      },
+      "path": "data/validation.jsonl",
+      "records": 3000,
+      "sha256": "44a33e346a312ad5f3c4ccdeef328a8922652437ea0cee9177dcee502d53849a"
+    }
+  },
+  "policy": {
+    "mapped_source_labels": {
+      "ADDRESS": [
+        "street_address",
+        "city",
+        "country",
+        "county",
+        "postcode",
+        "state"
+      ],
+      "DATE_OF_BIRTH": [
+        "date_of_birth"
+      ],
+      "EMAIL": [
+        "email"
+      ],
+      "IP_ADDRESS": [
+        "ipv4",
+        "ipv6"
+      ],
+      "PAYMENT_CARD": [
+        "credit_debit_card"
+      ],
+      "PERSON": [
+        "first_name",
+        "last_name"
+      ],
+      "PHONE": [
+        "phone_number"
+      ],
+      "US_SSN": [
+        "ssn"
+      ]
+    },
+    "masking": "Unmapped annotations, uncertain repeated entities, obvious untagged identifiers, and uncertain postal tails are ignore ranges.",
+    "offsets": "Offsets come only from an exact text_tagged reconstruction. Numeric source offsets are audit data.",
+    "split_control": "Official train supplies train and validation. Official test supplies test-public only. Exact text and delexicalized families cannot cross splits.",
+    "unannotated_regions": "Remaining untagged regions act as negatives under the source closed-world assumption. The provenance report states this dataset-quality limit."
+  },
+  "public_audit": {
+    "test": {
+      "accepted_rows": 90018,
+      "excluded_rows": 9982,
+      "exclusions": {
+        "invalid_spans": 6241,
+        "stripped_text_mismatch": 3741
+      },
+      "ignore_codepoints": 7684400,
+      "ignore_ranges": 482807,
+      "numeric_offset_mismatch_records": 0,
+      "numeric_offset_mismatch_spans": 0,
+      "rows_with_ignore": 88296,
+      "source_rows": 100000
+    },
+    "train": {
+      "accepted_rows": 90861,
+      "excluded_rows": 9139,
+      "exclusions": {
+        "invalid_spans": 5407,
+        "stripped_text_mismatch": 3732
+      },
+      "ignore_codepoints": 8501253,
+      "ignore_ranges": 510768,
+      "numeric_offset_mismatch_records": 0,
+      "numeric_offset_mismatch_spans": 0,
+      "rows_with_ignore": 89299,
+      "source_rows": 100000
+    }
+  },
+  "selection_audit": {
+    "official_test_candidates": 90018,
+    "official_test_exact_duplicate_rows": 0,
+    "official_test_not_selected": 88018,
+    "official_train_candidates": 90861,
+    "official_train_exact_duplicate_rows": 1,
+    "official_train_not_selected": 69361,
+    "selected_test": 2000,
+    "selected_train": 20000,
+    "selected_validation": 1500,
+    "test_family_overlap": 2
+  }
+}

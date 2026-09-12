@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "architecture": {
+    "vocabSize": 8744,
+    "embeddingSize": 48,
+    "hiddenSize": 48,
+    "featureCount": 6,
+    "convKernelSize": 3,
+    "convDilations": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "classCount": 17,
+    "windowSize": 512,
+    "coreSize": 450,
+    "haloSize": 31
+  },
+  "labels": [
+    "O",
+    "B-PERSON",
+    "I-PERSON",
+    "B-EMAIL",
+    "I-EMAIL",
+    "B-PHONE",
+    "I-PHONE",
+    "B-ADDRESS",
+    "I-ADDRESS",
+    "B-DATE_OF_BIRTH",
+    "I-DATE_OF_BIRTH",
+    "B-US_SSN",
+    "I-US_SSN",
+    "B-PAYMENT_CARD",
+    "I-PAYMENT_CARD",
+    "B-IP_ADDRESS",
+    "I-IP_ADDRESS"
+  ],
+  "byteLength": 1821380,
+  "sha256": "6f40a1f500e328ae0a9b5987c1eeb01565f4e54a8469a56cdaf1f3180645e919",
+  "tensors": {
+    "embedding": {
+      "shape": [
+        8744,
+        48
+      ],
+      "offset": 0
+    },
+    "conv0Weight": {
+      "shape": [
+        48,
+        48,
+        3
+      ],
+      "offset": 419712
+    },
+    "conv0Bias": {
+      "shape": [
+        48
+      ],
+      "offset": 426624
+    },
+    "conv1Weight": {
+      "shape": [
+        48,
+        48,
+        3
+      ],
+      "offset": 426672
+    },
+    "conv1Bias": {
+      "shape": [
+        48
+      ],
+      "offset": 433584
+    },
+    "conv2Weight": {
+      "shape": [
+        48,
+        48,
+        3
+      ],
+      "offset": 433632
+    },
+    "conv2Bias": {
+      "shape": [
+        48
+      ],
+      "offset": 440544
+    },
+    "conv3Weight": {
+      "shape": [
+        48,
+        48,
+        3
+      ],
+      "offset": 440592
+    },
+    "conv3Bias": {
+      "shape": [
+        48
+      ],
+      "offset": 447504
+    },
+    "conv4Weight": {
+      "shape": [
+        48,
+        48,
+        3
+      ],
+      "offset": 447552
+    },
+    "conv4Bias": {
+      "shape": [
+        48
+      ],
+      "offset": 454464
+    },
+    "classifierWeight": {
+      "shape": [
+        17,
+        48
+      ],
+      "offset": 454512
+    },
+    "classifierBias": {
+      "shape": [
+        17
+      ],
+      "offset": 455328
+    }
+  }
+}

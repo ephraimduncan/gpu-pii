@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Independent gpu-pii consumer</title></head><body><h1>Independent consumer</h1><p>This plain HTML application imports the built ES module, not Vite source.</p><label for="input">Text</label><textarea id="input">Email: consumer@example.com</textarea><button id="run" disabled>Detect PII</button><pre id="output" role="status">Loading…</pre><script type="module">
+import { createDetector } from './lib/gpu-pii.js';
+const output = document.querySelector('#output');
+const button = document.querySelector('#run');
+const input = document.querySelector('#input');
+const loaded = await createDetector({ modelUrl: new URL('./model.json', location.href).href });
+if (!loaded.ok) output.textContent = loaded.error.message;
+else {
+  button.disabled = false;
+  output.textContent = 'Ready';
+  button.onclick = async () => {
+    button.disabled = true;
+    const result = await loaded.value.detect(input.value);
+    output.textContent = JSON.stringify(result, null, 2);
+    button.disabled = false;
+  };
+  window.addEventListener('pagehide', () => loaded.value.dispose());
+}
+</script></body></html>

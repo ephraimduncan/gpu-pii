@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>gpu-pii browser verification</title></head><body><h1>Real WebGPU verification</h1><button id="checks">Run checks</button><button id="benchmark">Run benchmark</button><pre id="output" role="status">Ready. These checks use the trained model and the GPU.</pre><script type="module">
+import { runBrowserChecks, runBrowserBenchmark } from './tests/browser.js';
+const output = document.querySelector('#output');
+for (const [id, run] of [['checks', runBrowserChecks], ['benchmark', runBrowserBenchmark]]) {
+  document.getElementById(id).onclick = async () => {
+    output.textContent = 'Running…';
+    try { output.textContent = JSON.stringify(await run(), null, 2); }
+    catch (error) { output.textContent = 'FAILED: ' + String(error); }
+  };
+}
+</script></body></html>

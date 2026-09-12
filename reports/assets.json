@@ -1,0 +1,58 @@
+{
+  "runtime": [
+    {
+      "path": "index.html",
+      "bytes": 2281,
+      "gzipBytes": 1174,
+      "brotliBytes": 841
+    },
+    {
+      "path": "model.json",
+      "bytes": 2036,
+      "gzipBytes": 560,
+      "brotliBytes": 469
+    },
+    {
+      "path": "model.bin",
+      "bytes": 1821380,
+      "gzipBytes": 1690317,
+      "brotliBytes": 1671197
+    },
+    {
+      "path": "assets/index-AioMSpHz.js",
+      "bytes": 2750,
+      "gzipBytes": 1259,
+      "brotliBytes": 1071
+    },
+    {
+      "path": "assets/index-DBddFl6A.css",
+      "bytes": 2005,
+      "gzipBytes": 888,
+      "brotliBytes": 716
+    },
+    {
+      "path": "assets/modulepreload-polyfill-B5Qt9EMX.js",
+      "bytes": 711,
+      "gzipBytes": 399,
+      "brotliBytes": 331
+    },
+    {
+      "path": "assets/worker-Dlv8UgCX.js",
+      "bytes": 17362,
+      "gzipBytes": 6276,
+      "brotliBytes": 5553
+    },
+    {
+      "path": "lib/gpu-pii.js",
+      "bytes": 20838,
+      "gzipBytes": 6597,
+      "brotliBytes": 5760
+    }
+  ],
+  "demoTotal": {
+    "bytes": 1848525,
+    "gzipBytes": 1700873,
+    "brotliBytes": 1680178
+  },
+  "compression": "gzip/Brotli are offline measurements. Actual transfers depend on server compression and caching. Verification pages and fixtures are not demo downloads."
+}
