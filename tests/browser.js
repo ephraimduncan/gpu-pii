@@ -109,7 +109,7 @@ export async function runBrowserBenchmark({ repetitions = 30, coldRuns = 5 } = {
   let info;
   for (let i = 0; i < coldRuns; i++) {
     const start = performance.now();
-    const result = await createDetector({ modelUrl: `./model.json?cold=${crypto.randomUUID()}` });
+    const result = await createDetector({ modelUrl: `./model.json?cold=${i}` });
     if (!result.ok) throw new Error(result.error.message);
     startup.push(performance.now() - start);
     const inference = performance.now();

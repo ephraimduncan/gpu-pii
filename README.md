@@ -104,7 +104,7 @@ The training report records the seed, initial parameter digest, data digests, ep
 Different PyTorch backends can produce different floating-point results. A fixed seed does not promise identical training across hardware.
 
 The default corpus contains 36,000 training documents and 3,000 validation documents.
-Validation macro exact-entity F1 selects the checkpoint. The official public test subset, generated test subset, and challenge set do not select it.
+Validation macro exact-entity F1 selected the original checkpoint. The original run did not use the public test, generated test, or challenge sets for selection.
 The selected run drops 50% of token hash embeddings during training. This reduces word memorization without a change to inference or more parameters.
 
 [DATA.md](DATA.md) gives source attribution, the pinned revision, split rules, and masking policy.
@@ -135,6 +135,38 @@ node scripts/browser-check.mjs http://127.0.0.1:4173 http://127.0.0.1:9222
 The runner opens and closes its own tab. It compares GPU logits with PyTorch, measures latency distributions, and disables network access for an offline inference check.
 Use a dedicated browser profile. The runner clears that browser's HTTP cache to measure complete demo startup.
 The default output is `reports/browser.json`. Browser driver memory is not fully observable. Reports distinguish accounted buffers from unavailable memory counters.
+
+## Repeatable research benchmark
+
+Install the locked dependencies and prepare the corpus first. Start the production preview on port 4173 and a dedicated hardware-WebGPU Chrome on debugging port 9224.
+Then run:
+
+```sh
+bash autoresearch.sh
+```
+
+`BENCHMARK_URL` and `BENCHMARK_CDP` can select different local endpoints. The benchmark does not download dependencies or data.
+It rebuilds the current checkpoint export and application, then executes Python inference and real browser inference.
+
+The fixed workload includes all 36,000 training documents, 3,000 validation documents, and 52 project-authored challenge documents.
+`evaluation/benchmark.json` pins the input digests and targets. Changed inputs cause failure rather than a silent benchmark change.
+The primary metric, `unfamiliar_f1_pct`, is the lowest micro or macro exact-span F1 across public validation, generated validation, and challenges.
+The training metric is the lower of training micro and macro exact-span F1. The targets are 90% and 99%, respectively.
+Macro F1 gives each category equal weight. Detailed reports include category scores, boundary errors, missed spans, false alarms, and rule-based comparisons.
+
+The browser must match Python spans on every validation and challenge document. The benchmark also requires numerical GPU parity and offline inference.
+Size is the larger complete uncompressed demo or standalone download, with a maximum of 5,000,000 bytes.
+The local speed targets are at most 50 ms for 95th-percentile warm inference on 32,768 characters and 100 ms for median startup.
+These speed targets apply to the measured machine, not to every browser or device.
+Three text formats, four input lengths, 30 warm calls per case, and five cold-cache demo starts provide the timing distributions.
+
+Results appear in `runs/benchmark/result.json`, `quality.json`, and `browser.json`. `METRIC` lines appear only after successful execution of the complete workload.
+Exit zero means that measurement succeeded, not that the model reached its targets. `targets_met=1` requires all quality, size, and speed targets.
+Failures in inference, artifact matching, input digests, or hardware WebGPU produce a nonzero exit.
+
+The challenge set now contributes to research selection. It is development evidence, not an independent final test.
+The public and generated test files remain outside this loop. Earlier published test results are not new blind evidence.
+No evaluation is human-reviewed. Source masking and the small challenge set limit the reliability claims.
 
 ## Engineering reference and data attribution
 
