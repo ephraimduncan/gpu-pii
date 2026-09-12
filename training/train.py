@@ -16,7 +16,7 @@ from training.model import Model, prepare, targets, windows
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--epochs", type=int, default=24)
+    parser.add_argument("--epochs", type=int, default=48)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--seed", type=int, default=1729)
     parser.add_argument("--lr", type=float, default=0.002)
