@@ -34,7 +34,7 @@ class Model(nn.Module):
             mask = (torch.arange(features.shape[1], device=features.device)[None, :] < lengths[:, None])[:, None, :]
             x = x * mask
         for conv in self.convs:
-            x = (x + conv(x)).relu()
+            x = (x + nn.functional.dropout(conv(x), p=0.1, training=self.training)).relu()
             if mask is not None:
                 x = x * mask
         return self.classifier(x.transpose(1, 2))
