@@ -9,14 +9,14 @@
     {
       "path": "model.json",
       "bytes": 2036,
-      "gzipBytes": 560,
-      "brotliBytes": 469
+      "gzipBytes": 561,
+      "brotliBytes": 468
     },
     {
       "path": "model.bin",
       "bytes": 1821380,
-      "gzipBytes": 1686704,
-      "brotliBytes": 1667152
+      "gzipBytes": 1684472,
+      "brotliBytes": 1664398
     },
     {
       "path": "assets/index-AioMSpHz.js",
@@ -51,8 +51,8 @@
   ],
   "demoTotal": {
     "bytes": 1848525,
-    "gzipBytes": 1697260,
-    "brotliBytes": 1676133
+    "gzipBytes": 1695029,
+    "brotliBytes": 1673378
   },
   "compression": "gzip/Brotli are offline measurements. Actual transfers depend on server compression and caching. Verification pages and fixtures are not demo downloads."
 }

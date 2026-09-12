@@ -96,8 +96,6 @@ def main():
         print(json.dumps(summary), flush=True)
         for group in optimizer.param_groups:
             group["lr"] = args.lr * (0.25 + 0.75 * (1 - epoch / args.epochs))
-        if epoch - best_epoch >= 5:
-            break
 
 
 if __name__ == "__main__":
