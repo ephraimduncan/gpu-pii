@@ -11,6 +11,7 @@ import torch
 from torch import nn
 
 from training.evaluate import infer_records, load_records, score
+from training.generate import augment_training
 from training.model import Model, prepare, targets, windows
 
 
@@ -25,6 +26,7 @@ def main():
     parser.add_argument("--validation", default="data/validation.jsonl")
     parser.add_argument("--output", default="artifacts/model.pt")
     parser.add_argument("--report", default="reports/training.json")
+    parser.add_argument("--augment", type=int, default=16000)
     args = parser.parse_args()
     torch.set_num_threads(6)
     torch.manual_seed(args.seed)
@@ -32,6 +34,8 @@ def main():
     np.random.seed(args.seed)
     rng = random.Random(args.seed)
     records, validation = load_records(args.train), load_records(args.validation)
+    extra = augment_training(args.augment, args.seed + 1)
+    records += extra
     samples = []
     for record in records:
         features, ranges = prepare(record["text"])
@@ -51,6 +55,7 @@ def main():
               "initialization": "random scratch, no imported parameters", "training_documents": len(records),
               "validation_documents": len(validation), "training_windows": len(samples),
               "data_sha256": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (args.train, args.validation)}, "epochs": []}
+    report["augmentation_sha256"] = hashlib.sha256(json.dumps(extra, sort_keys=True).encode()).hexdigest()
     best, best_epoch = -1, 0
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)

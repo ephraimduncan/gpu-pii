@@ -135,9 +135,13 @@ The generated cases include Unicode names, obfuscated email addresses, phone ext
 
 Negative records include ordinary dates, cities, job IDs, amounts, expiration dates, and card security metadata. These values do not receive target labels.
 
-Generated email addresses use reserved `.example` domains. Generated IP addresses use documentation ranges.
+Generated email addresses use reserved example domains. IP values use documentation, private, link-local, or loopback ranges.
 
 Generated SSNs use invalid ranges. Generated card numbers use invalid checksums and cannot represent payable test credentials.
+
+Training adds 16,000 examples through `augment_training`, with separate values, contexts, and negative distractors.
+The augmentation seed is the training seed plus one. The training report records the document count and augmentation SHA-256.
+The augmentation stays in memory. It does not change the frozen train, validation, test, or challenge files.
 
 ## Record format
 

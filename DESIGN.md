@@ -24,7 +24,7 @@ Six feature IDs describe each token:
 
 The vocabulary has 8744 rows. The delivered model uses one randomly initialized embedding table with 96 channels.
 The model applies ReLU to the sum of six embeddings.
-During training only, the model replaces each letter-token hash with a random hash with probability 0.5.
+During training only, the model replaces each letter-token hash with a random hash with probability 0.1.
 Other feature IDs remain unchanged. This adds no parameters or browser operations.
 Five width-96 convolutions use kernel size 3 and dilations 1, 2, 4, 8, and 16.
 Each layer computes `relu(x + conv(x))`, with zero padding and learned bias. Training applies 15% dropout to each convolution branch.

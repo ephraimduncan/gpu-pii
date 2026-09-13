@@ -4,6 +4,7 @@ import numpy as np
 import torch
 
 from training.evaluate import baseline, score
+from training.generate import LABELS, augment_training
 from training.model import Model, decode, prepare, targets, viterbi, windows
 
 
@@ -57,6 +58,15 @@ class ModelTests(unittest.TestCase):
             single = model(torch.from_numpy(features[None]))
             batch = model(torch.from_numpy(padded), torch.tensor([len(features)]))[:, :len(features)]
         torch.testing.assert_close(single, batch, atol=2e-5, rtol=2e-5)
+
+    def test_augmented_boundaries_survive_tokenization_without_label_loss(self):
+        records = augment_training(256, 1729)
+        labels = set()
+        for record in records:
+            _, ranges = prepare(record["text"])
+            self.assertEqual(decode(ranges, targets(record, ranges)), record["spans"])
+            labels.update(span["label"] for span in record["spans"])
+        self.assertEqual(labels, set(LABELS))
 
     def test_exact_entity_metrics_count_boundary_misses_and_negative_false_positives(self):
         records = [{"id": "a", "text": "Jane", "spans": [{"start": 0, "end": 4, "label": "PERSON"}]},

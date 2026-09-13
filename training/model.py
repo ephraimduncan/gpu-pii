@@ -25,7 +25,7 @@ class Model(nn.Module):
         if self.training:
             # Random word hashes simulate unseen vocabulary without changing token shapes.
             features = features.clone()
-            replace = (features[:, :, 5] == 8736) & (torch.rand(features.shape[:2], device=features.device) < 0.5)
+            replace = (features[:, :, 5] == 8736) & (torch.rand(features.shape[:2], device=features.device) < 0.1)
             features[:, :, 0] = torch.where(replace, torch.randint(8192, features.shape[:2], device=features.device), features[:, :, 0])
         embedded = self.embedding(features)
         x = embedded.sum(dim=2).relu().transpose(1, 2)

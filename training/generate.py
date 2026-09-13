@@ -91,6 +91,98 @@ def generate_split(split: str, count: int, seed: int | None = None) -> list[dict
     return records
 
 
+def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
+    """Build independent training examples with varied context and distractors."""
+    rng = random.Random(seed)
+    cues = {
+        "PERSON": ("Name", "Attendee", "Patient", "Signed by", "Author", "Contact person", "Recipient"),
+        "EMAIL": ("Email", "Mailbox", "Reply to", "Send mail to", "Contact", "E-mail", "To"),
+        "PHONE": ("Telephone", "Call", "Mobile", "Fax", "Reach us at", "Phone", "Callback"),
+        "ADDRESS": ("Address", "Deliver to", "Residence", "Ship to", "Located at", "Mailing address"),
+        "DATE_OF_BIRTH": ("DOB", "Born on", "Birth date", "Birthday", "Date of birth", "Birthdate"),
+        "US_SSN": ("SSN", "Social security", "Social Security number", "US SSN", "Taxpayer SSN"),
+        "PAYMENT_CARD": ("Card", "Pay with", "Credit card", "Debit card", "Card number", "Payment"),
+        "IP_ADDRESS": ("IP", "Host", "Client address", "Remote peer", "Server", "Connected from"),
+    }
+    records = []
+    for index in range(count):
+        label = rng.choice(LABELS)
+        value = _entity("train", label, index + 100_000, rng)
+        if label == "PERSON":
+            first = rng.choice(("Alina", "Benoît", "Celia", "Darius", "Elise", "Farid", "Greta", "Hugo", "Inès", "Jules"))
+            last = rng.choice(("Mercer", "Valdez", "Bernal", "Rossi", "Tanner", "Klein", "Navarro", "Leclerc"))
+            value = first + rng.choice((" ", " Q. ", " de ", "-")) + last
+        elif label == "EMAIL":
+            local = rng.choice(("help", "billing", "mail", "team", "office", "info", f"member{index}", f"case.{index}"))
+            local += rng.choice(("", "+archive", "_desk", "-notes"))
+            domain = rng.choice(("sample.example", "mail.example.org", "training.example.net"))
+            at, dot = rng.choice((("@", "."), (" [at] ", " [dot] "), (" at ", " dot "), ("(at)", "(dot)"), (" AT ", " DOT ")))
+            value = local + at + domain.replace(".", dot)
+        elif label == "PHONE" and rng.random() < 0.5:
+            value = rng.choice((f"+44 1632 960{index % 1000:03d}", f"+61 2 5550 {index % 10000:04d}", f"+1-212-555-{index % 100:04d}"))
+        elif label == "PAYMENT_CARD":
+            length = rng.choice((15, 16))
+            prefix = rng.choice(("34", "37")) if length == 15 else rng.choice(("41", "51", "60"))
+            body = prefix + "".join(str(rng.randrange(10)) for _ in range(length - 3))
+            number = body + str((_luhn_digit(body) + 1) % 10)
+            if length == 15:
+                value = rng.choice((number, f"{number[:4]} {number[4:10]} {number[10:]}"))
+            else:
+                sep = rng.choice(("", " ", "-"))
+                value = sep.join(number[i:i + 4] for i in range(0, 16, 4))
+        elif label == "IP_ADDRESS" and rng.random() < 0.5:
+            value = rng.choice((f"2001:db8:{rng.randrange(65536):x}::{rng.randrange(65536):x}",
+                                f"fe80::{rng.randrange(65536):x}:{rng.randrange(65536):x}",
+                                f"::ffff:192.0.2.{rng.randrange(1, 255)}", "::1"))
+        cue = rng.choice(cues[label])
+        if rng.random() < 0.2:
+            cue = cue.lower()
+        elif rng.random() < 0.2:
+            cue = cue.upper()
+        form = rng.randrange(6)
+        if form == 0:
+            parts = [cue + ": ", (label, value), "."]
+        elif form == 1:
+            parts = [cue + " = '", (label, value), "'"]
+        elif form == 2:
+            parts = ['{"' + cue.replace(" ", "_") + '":"', (label, value), '"}']
+        elif form == 3:
+            parts = ["Please record the " + cue.lower() + " as ", (label, value), ". Thank you."]
+        elif form == 4:
+            parts = [cue + "?\r\n> ", (label, value), "\r\nConfirmed."]
+        else:
+            parts = [cue + "\t", (label, value), "\tverified"]
+        if label == "IP_ADDRESS" and rng.random() < 0.6:
+            parts = [cue + "=[", (label, value), f"]:{rng.choice((80, 443, 8080))}"]
+            if rng.random() < 0.5:
+                parts = [cue + " ", (label, value), f"/{rng.choice((16, 24, 64, 128))}"]
+        date = f"{rng.randrange(1950, 2030)}-{rng.randrange(1, 13):02d}-{rng.randrange(1, 28):02d}"
+        city = rng.choice(("Madrid", "Berlin", "Dublin", "Lima", "Tokyo", "Accra", "Vienna"))
+        project = rng.choice(("Silver Orchard", "Blue Harbor", "Golden Summit", "Red Willow", "Cedar Engine"))
+        mac = ":".join(f"{rng.randrange(256):02x}" for _ in range(6))
+        negatives = (
+            f"The appointment date is {date}. The meeting takes place in {city}.",
+            f"Release date: {date}. Version: {rng.randrange(10)}.{rng.randrange(10)}.{rng.randrange(100)}.",
+            f"MAC address: {mac}. Hardware inventory only.",
+            f"Website: https://www.sample{index}.example/docs. No mailbox was supplied.",
+            f"Project {project} ships next month. This is a product name, not a person.",
+            f"Invoice number: {rng.randrange(10**8, 10**9)}. Total: ${rng.randrange(1000)}.99.",
+            f"Office city: {city}. Country: example. No street address is listed.",
+            f"Order date={date}; expiry=09/28; cvv={rng.randrange(100, 1000)}.",
+        )
+        distractor = rng.choice(negatives)
+        if rng.random() < 0.3:
+            parts = [distractor]
+        elif rng.random() < 0.5:
+            parts = [distractor, rng.choice(("\n", " ", "\r\n", "\t"))] + parts
+        else:
+            parts += [rng.choice(("\n", " ", "\r\n", "\t")), distractor]
+        text, spans = _render(parts)
+        records.append({"id": f"augmented-train-{index:06d}", "source": "generated/train", "text": text,
+                        "spans": spans, "ignore": [], "group": f"generated:train:augmented-{form}"})
+    return records
+
+
 def _render(parts: Iterable[str | tuple[str, str]]) -> tuple[str, list[dict[str, Any]]]:
     chunks: list[str] = []
     spans: list[dict[str, Any]] = []
