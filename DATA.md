@@ -145,7 +145,7 @@ Long contexts surround 12.5% of these examples with benign text.
 Each side contains 8 to 64 copies of one training distractor.
 The context generator seed is the synthetic seed plus three.
 
-Training also adds 12,000 public-context examples through `mix_training`, with entity values from training data only.
+Training also adds 24,000 examples through `mix_training`, with entity values and contexts from public and generated training data.
 The mixed examples keep their source families and ignored text. Annotation offsets move with the replacement values.
 The synthetic seed is the training seed plus one. The mixing seed is the training seed plus two.
 The training report records the document count and the SHA-256 of all added examples.

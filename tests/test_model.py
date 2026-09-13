@@ -73,7 +73,7 @@ class ModelTests(unittest.TestCase):
             {"id": "a", "source": "nemotron-pii/train", "group": "a", "text": "Ada sees hidden. Ada.",
              "spans": [{"start": 0, "end": 3, "label": "PERSON"}, {"start": 17, "end": 20, "label": "PERSON"}],
              "ignore": [{"start": 9, "end": 15}]},
-            {"id": "b", "source": "nemotron-pii/train", "group": "b", "text": "Beatrice sees hidden. Beatrice.",
+            {"id": "b", "source": "generated/train", "group": "b", "text": "Beatrice sees hidden. Beatrice.",
              "spans": [{"start": 0, "end": 8, "label": "PERSON"}, {"start": 22, "end": 30, "label": "PERSON"}],
              "ignore": [{"start": 14, "end": 20}]},
         ]

@@ -190,7 +190,7 @@ def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
 
 
 def mix_training(records: list[dict[str, Any]], count: int, seed: int) -> list[dict[str, Any]]:
-    """Replace public-context entities with training values without changing ignored text."""
+    """Replace training entities with other training values without changing ignored text."""
     if count == 0:
         return []
     rng = random.Random(seed)
@@ -202,7 +202,7 @@ def mix_training(records: list[dict[str, Any]], count: int, seed: int) -> list[d
             for masked in record["ignore"])]
         for span in eligible:
             values[span["label"]].add(record["text"][span["start"]:span["end"]])
-        if record["source"] == "nemotron-pii/train" and eligible:
+        if eligible:
             parents.append((record, eligible))
     pools = {label: sorted(items) for label, items in values.items()}
     mixed = []

@@ -27,7 +27,7 @@ def main():
     parser.add_argument("--output", default="artifacts/model.pt")
     parser.add_argument("--report", default="reports/training.json")
     parser.add_argument("--augment", type=int, default=16000)
-    parser.add_argument("--mix", type=int, default=12000)
+    parser.add_argument("--mix", type=int, default=24000)
     args = parser.parse_args()
     torch.set_num_threads(6)
     torch.manual_seed(args.seed)
