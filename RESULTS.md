@@ -1,5 +1,8 @@
 # Measured results
 
+This report describes the original 20-run capacity segment, not the current model.
+Later experiment results are in `runs/benchmark/result.json`. Linked reports and model files can change with later experiments.
+
 ## Conclusion
 
 The 20-run capacity segment is complete. The retained model scores **74.67% unfamiliar-example exact-span F1**, compared with 64.10% before this segment.

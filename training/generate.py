@@ -183,6 +183,43 @@ def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
     return records
 
 
+def mix_training(records: list[dict[str, Any]], count: int, seed: int) -> list[dict[str, Any]]:
+    """Replace public-context entities with training values without changing ignored text."""
+    if count == 0:
+        return []
+    rng = random.Random(seed)
+    values = {label: set() for label in LABELS}
+    parents = []
+    for record in records:
+        eligible = [span for span in record["spans"] if all(
+            span["end"] <= masked["start"] or span["start"] >= masked["end"]
+            for masked in record["ignore"])]
+        for span in eligible:
+            values[span["label"]].add(record["text"][span["start"]:span["end"]])
+        if record["source"] == "nemotron-pii/train" and eligible:
+            parents.append((record, eligible))
+    pools = {label: sorted(items) for label, items in values.items()}
+    mixed = []
+    for index in range(count):
+        record, eligible = rng.choice(parents)
+        parts, shifts = [], []
+        cursor = 0
+        for span in sorted(record["spans"], key=lambda span: span["start"]):
+            value = record["text"][span["start"]:span["end"]]
+            if span in eligible and rng.random() < 0.8:
+                value = rng.choice(pools[span["label"]])
+            parts.extend((record["text"][cursor:span["start"]], (span["label"], value)))
+            shifts.append((span["end"], len(value) - (span["end"] - span["start"])))
+            cursor = span["end"]
+        parts.append(record["text"][cursor:])
+        text, spans = _render(parts)
+        ignore = [{key: pos + sum(delta for end, delta in shifts if end <= pos)
+                   for key, pos in masked.items()} for masked in record["ignore"]]
+        mixed.append({**record, "id": f"mixed-train-{index:06d}", "text": text,
+                      "spans": spans, "ignore": ignore})
+    return mixed
+
+
 def _render(parts: Iterable[str | tuple[str, str]]) -> tuple[str, list[dict[str, Any]]]:
     chunks: list[str] = []
     spans: list[dict[str, Any]] = []

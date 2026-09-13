@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from training.evaluate import baseline, score
-from training.generate import LABELS, augment_training
+from training.generate import LABELS, augment_training, mix_training
 from training.model import Model, decode, prepare, targets, viterbi, windows
 
 
@@ -67,6 +67,26 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(decode(ranges, targets(record, ranges)), record["spans"])
             labels.update(span["label"] for span in record["spans"])
         self.assertEqual(labels, set(LABELS))
+
+    def test_entity_mixing_preserves_masked_text_and_shifted_spans(self):
+        records = [
+            {"id": "a", "source": "nemotron-pii/train", "group": "a", "text": "Ada sees hidden. Ada.",
+             "spans": [{"start": 0, "end": 3, "label": "PERSON"}, {"start": 17, "end": 20, "label": "PERSON"}],
+             "ignore": [{"start": 9, "end": 15}]},
+            {"id": "b", "source": "nemotron-pii/train", "group": "b", "text": "Beatrice sees hidden. Beatrice.",
+             "spans": [{"start": 0, "end": 8, "label": "PERSON"}, {"start": 22, "end": 30, "label": "PERSON"}],
+             "ignore": [{"start": 14, "end": 20}]},
+        ]
+        mixed = mix_training(records, 32, 1729)
+        self.assertIn("Beatrice sees hidden. Ada.", [record["text"] for record in mixed])
+        self.assertIn("Ada sees hidden. Beatrice.", [record["text"] for record in mixed])
+        for record in mixed:
+            masked, = record["ignore"]
+            self.assertEqual(record["text"][masked["start"]:masked["end"]], "hidden")
+            _, ranges = prepare(record["text"])
+            y = targets(record, ranges)
+            self.assertEqual(y[ranges.index((masked["start"], masked["end"]))], -100)
+            self.assertEqual(decode(ranges, np.maximum(y, 0)), record["spans"])
 
     def test_exact_entity_metrics_count_boundary_misses_and_negative_false_positives(self):
         records = [{"id": "a", "text": "Jane", "spans": [{"start": 0, "end": 4, "label": "PERSON"}]},

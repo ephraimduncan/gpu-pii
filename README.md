@@ -106,10 +106,11 @@ The training report records the seed, initial parameter digest, data digests, ep
 Different PyTorch backends can produce different floating-point results. A fixed seed does not promise identical training across hardware.
 
 The default corpus contains 36,000 training documents and 3,000 validation documents.
-Training adds 16,000 independent synthetic examples in memory. The augmentation does not change the frozen corpus files.
-Validation macro exact-entity F1 selects the checkpoint within each run. Research compares candidates on the frozen benchmark described below.
-The retained 96-channel model completed 72 epochs and selected epoch 51, with batch size 64 and seed 1729.
-That run selected its epoch with independent token labels. The current trainer selects with the complete-document BIO decoder.
+Training adds 16,000 synthetic examples and 12,000 public-context examples with replaced entities, for 64,000 training documents.
+The augmentation does not change the frozen corpus files.
+Validation macro exact-entity F1 with the complete-document BIO decoder selects the checkpoint within each run.
+Research compares candidates on the frozen benchmark described below.
+The retained 96-channel model completed 72 epochs and selected epoch 26, with batch size 64 and seed 1729.
 Training replaces 10% of letter-token hashes with random hashes and applies 15% dropout to convolution branches. Neither operation runs during inference.
 
 [DATA.md](DATA.md) gives source attribution, the pinned revision, split rules, and masking policy.

@@ -11,7 +11,7 @@ import torch
 from torch import nn
 
 from training.evaluate import infer_records, load_records, score
-from training.generate import augment_training
+from training.generate import augment_training, mix_training
 from training.model import Model, prepare, targets, windows
 
 
@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--output", default="artifacts/model.pt")
     parser.add_argument("--report", default="reports/training.json")
     parser.add_argument("--augment", type=int, default=16000)
+    parser.add_argument("--mix", type=int, default=12000)
     args = parser.parse_args()
     torch.set_num_threads(6)
     torch.manual_seed(args.seed)
@@ -35,6 +36,7 @@ def main():
     rng = random.Random(args.seed)
     records, validation = load_records(args.train), load_records(args.validation)
     extra = augment_training(args.augment, args.seed + 1)
+    extra += mix_training(records + extra, args.mix, args.seed + 2)
     records += extra
     samples = []
     for record in records:
