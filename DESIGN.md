@@ -30,7 +30,9 @@ Five width-96 convolutions use kernel size 3 and dilations 1, 2, 4, 8, and 16.
 Each layer computes `relu(x + conv(x))`, with zero padding and learned bias. Training applies 15% dropout to each convolution branch.
 A linear classifier produces 17 logits: O, then B/I pairs in taxonomy order.
 The taxonomy order is PERSON, EMAIL, PHONE, ADDRESS, DATE_OF_BIRTH, US_SSN, PAYMENT_CARD, IP_ADDRESS.
-The output uses argmax. An orphan I starts a span. A B starts a new span. No semantic regex changes predictions.
+Viterbi decoding selects the highest-scoring valid BIO sequence across the complete document.
+An I label can only follow a B or I label of the same category. A B starts a new span.
+No semantic regex changes predictions.
 
 The browser uses custom WebGPU FP32 kernels, not a CPU model or an inference server.
 For width W, weights use little-endian float32 in this order: embedding [8744,W], five convolution weights [W,W,3] and biases [W], classifier weight [17,W], and bias [17].

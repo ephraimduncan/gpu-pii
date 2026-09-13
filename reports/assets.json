@@ -3,7 +3,7 @@
     {
       "path": "index.html",
       "bytes": 2281,
-      "gzipBytes": 1173,
+      "gzipBytes": 1172,
       "brotliBytes": 840
     },
     {
@@ -19,16 +19,16 @@
       "brotliBytes": 3587425
     },
     {
-      "path": "assets/index-D7TcA0v7.js",
-      "bytes": 2750,
-      "gzipBytes": 1260,
-      "brotliBytes": 1072
-    },
-    {
       "path": "assets/index-DBddFl6A.css",
       "bytes": 2005,
       "gzipBytes": 888,
       "brotliBytes": 716
+    },
+    {
+      "path": "assets/index-DtosxvUZ.js",
+      "bytes": 2750,
+      "gzipBytes": 1260,
+      "brotliBytes": 1076
     },
     {
       "path": "assets/modulepreload-polyfill-B5Qt9EMX.js",
@@ -37,22 +37,22 @@
       "brotliBytes": 331
     },
     {
-      "path": "assets/worker-D6yVnDdS.js",
-      "bytes": 18214,
-      "gzipBytes": 6496,
-      "brotliBytes": 5762
+      "path": "assets/worker-Dk9vx_1m.js",
+      "bytes": 18732,
+      "gzipBytes": 6672,
+      "brotliBytes": 5933
     },
     {
       "path": "lib/gpu-pii.js",
-      "bytes": 21715,
-      "gzipBytes": 6840,
-      "brotliBytes": 5995
+      "bytes": 22368,
+      "gzipBytes": 7023,
+      "brotliBytes": 6149
     }
   ],
   "demoTotal": {
-    "bytes": 3947169,
-    "gzipBytes": 3635970,
-    "brotliBytes": 3596627
+    "bytes": 3947687,
+    "gzipBytes": 3636145,
+    "brotliBytes": 3596802
   },
   "compression": "gzip/Brotli are offline measurements. Actual transfers depend on server compression and caching. Verification pages and fixtures are not demo downloads."
 }

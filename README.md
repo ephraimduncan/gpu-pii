@@ -64,6 +64,7 @@ Concurrent calls share a serialized GPU queue. Callers retain separate text and 
 `detector.info` reports the adapter, FP32 precision, and accounted GPU buffer bytes.
 
 The runtime processes every token in overlapping windows. It decodes spans across window boundaries.
+Viterbi decoding rejects invalid BIO transitions across the complete document. It adds no entity-specific rules or learned parameters.
 The explicit limit is 1,000,000 UTF-16 code units per call. Larger inputs return `INPUT_TOO_LARGE`, never partial results.
 
 `dist/consumer.html` is a separate plain HTML application. It imports the built library without Vite source imports or a frontend framework.

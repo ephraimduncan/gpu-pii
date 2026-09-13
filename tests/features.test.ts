@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { decode, prepare } from "../src/features";
+import { decode, prepare, viterbi } from "../src/features";
 
 describe("prepare", () => {
   test("keeps Unicode code points and CRLF in their mechanical token groups", () => {
@@ -74,4 +74,17 @@ describe("decode", () => {
       { start: 449, end: 451, label: "ADDRESS" },
     ]);
   });
+});
+
+test("Viterbi uses future evidence without orphan inside labels", () => {
+  const logits = new Float32Array(3 * 17).fill(-100);
+  logits[0] = 6;
+  logits[3] = 5;
+  logits[4] = 50;
+  logits[17] = 0;
+  logits[21] = 10;
+  logits[34] = 6;
+  logits[36] = 20;
+  expect(Array.from(viterbi(logits))).toEqual([3, 4, 0]);
+  expect(Array.from(viterbi(new Float32Array()))).toEqual([]);
 });

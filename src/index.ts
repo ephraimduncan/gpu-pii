@@ -1,4 +1,4 @@
-import { decode, LABELS, prepare } from "./features";
+import { decode, LABELS, prepare, viterbi } from "./features";
 import type { PreparedText, Span } from "./features";
 import { createGpuRuntime } from "./gpu";
 import type { GpuRuntime, ModelManifest, Result, RuntimeInfo, TensorLayout } from "./gpu";
@@ -119,37 +119,26 @@ function detector(gpu: GpuRuntime): Detector {
         return output.ok ? { ok: true, value: [] } : output;
       }
 
-      let labels: Uint32Array<ArrayBuffer>;
+      let logits: Float32Array<ArrayBuffer>;
       try {
-        labels = new Uint32Array(prepared.ranges.length);
+        logits = new Float32Array(prepared.ranges.length * CLASS_COUNT);
       } catch (cause) {
-        return fail("INPUT_TOO_LARGE", `Detector could not allocate input labels: ${message(cause)}`);
+        return fail("INPUT_TOO_LARGE", `Detector could not allocate input logits: ${message(cause)}`);
       }
 
-      for (let coreStart = 0; coreStart < labels.length; coreStart += CORE_SIZE) {
-        const coreEnd = Math.min(coreStart + CORE_SIZE, labels.length);
+      for (let coreStart = 0; coreStart < prepared.ranges.length; coreStart += CORE_SIZE) {
+        const coreEnd = Math.min(coreStart + CORE_SIZE, prepared.ranges.length);
         const windowStart = Math.max(0, coreStart - HALO_SIZE);
-        const windowEnd = Math.min(labels.length, coreEnd + HALO_SIZE);
+        const windowEnd = Math.min(prepared.ranges.length, coreEnd + HALO_SIZE);
         const features = prepared.features.subarray(windowStart * FEATURE_COUNT, windowEnd * FEATURE_COUNT);
         const output = await gpu.logits(features);
         if (!output.ok) return output;
 
-        for (let token = coreStart; token < coreEnd; token += 1) {
-          const base = (token - windowStart) * CLASS_COUNT;
-          let best = 0;
-          let bestValue = output.value[base] ?? Number.NEGATIVE_INFINITY;
-          for (let category = 1; category < CLASS_COUNT; category += 1) {
-            const value = output.value[base + category] ?? Number.NEGATIVE_INFINITY;
-            if (value > bestValue) {
-              best = category;
-              bestValue = value;
-            }
-          }
-          labels[token] = best;
-        }
+        logits.set(output.value.subarray((coreStart - windowStart) * CLASS_COUNT,
+          (coreEnd - windowStart) * CLASS_COUNT), coreStart * CLASS_COUNT);
       }
 
-      return { ok: true, value: decode(prepared.ranges, labels) };
+      return { ok: true, value: decode(prepared.ranges, viterbi(logits)) };
     },
     dispose(): void {
       if (disposed) return;

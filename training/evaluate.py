@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from training.model import LABELS, Model, decode, prepare, windows
+from training.model import LABELS, Model, decode, prepare, viterbi, windows
 
 
 def load_records(path):
@@ -21,7 +21,7 @@ def load_records(path):
 def infer_records(model, records, device, batch_size=64):
     model.eval()
     prepared = [prepare(record["text"]) for record in records]
-    results = [np.zeros(len(ranges), dtype=np.int64) for _, ranges in prepared]
+    results = [np.empty((len(ranges), 17), dtype=np.float32) for _, ranges in prepared]
     parts = [(i, part, begin, end, start) for i, (features, _) in enumerate(prepared)
              for part, begin, end, start in windows(features)]
     parts.sort(key=lambda part: len(part[1]))
@@ -34,10 +34,10 @@ def infer_records(model, records, device, batch_size=64):
             x[row, :len(features)] = features
             lengths.append(len(features))
         logits = model(torch.from_numpy(x).to(device), torch.tensor(lengths, device=device))
-        labels = logits.argmax(-1).cpu().numpy()
+        values = logits.cpu().numpy()
         for row, (i, _, begin, end, start) in enumerate(batch):
-            results[i][start:start + end - begin] = labels[row, begin:end]
-    return [decode(ranges, labels) for (_, ranges), labels in zip(prepared, results)]
+            results[i][start:start + end - begin] = values[row, begin:end]
+    return [decode(ranges, viterbi(logits)) for (_, ranges), logits in zip(prepared, results)]
 
 
 def eligible(span, record):

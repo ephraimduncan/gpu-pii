@@ -90,6 +90,44 @@ export function prepare(text: string): PreparedText {
   return { features: new Uint32Array(values), ranges };
 }
 
+/** Select the highest-scoring BIO path; I labels require a matching B or I predecessor. */
+export function viterbi(logits: Float32Array): Uint32Array<ArrayBuffer> {
+  const classes = LABELS.length * 2 + 1;
+  if (logits.length % classes !== 0) throw new RangeError("Incomplete BIO logits");
+  const count = logits.length / classes;
+  const history = new Uint8Array(logits.length);
+  const labels = new Uint32Array(count);
+  let scores = new Float64Array(classes).fill(Number.NEGATIVE_INFINITY);
+  let next = new Float64Array(classes);
+  scores[0] = 0;
+  let best = 0;
+  for (let token = 0; token < count; token += 1) {
+    let nextBest = 0;
+    let maximum = Number.NEGATIVE_INFINITY;
+    for (let label = 0; label < classes; label += 1) {
+      let previous = best;
+      if (label > 0 && label % 2 === 0) {
+        previous = (scores[label - 1] ?? Number.NEGATIVE_INFINITY) >= (scores[label] ?? Number.NEGATIVE_INFINITY) ? label - 1 : label;
+      }
+      const offset = token * classes + label;
+      const value = (logits[offset] ?? Number.NEGATIVE_INFINITY) + (scores[previous] ?? Number.NEGATIVE_INFINITY);
+      history[offset] = previous;
+      next[label] = value;
+      if (value > maximum) {
+        maximum = value;
+        nextBest = label;
+      }
+    }
+    [scores, next] = [next, scores];
+    best = nextBest;
+  }
+  for (let token = count - 1; token >= 0; token -= 1) {
+    labels[token] = best;
+    best = history[token * classes + best] ?? 0;
+  }
+  return labels;
+}
+
 /**
  * Decode BIO token labels into original-text spans.
  * An orphan I label starts a span, and a B label always starts a new span.

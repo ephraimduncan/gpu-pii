@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 from training.evaluate import baseline, score
-from training.model import Model, decode, prepare, targets, windows
+from training.model import Model, decode, prepare, targets, viterbi, windows
 
 
 class ModelTests(unittest.TestCase):
@@ -18,6 +18,14 @@ class ModelTests(unittest.TestCase):
     def test_bio_preserves_internal_space_and_separates_adjacent_names(self):
         self.assertEqual(decode([(0, 3), (3, 4), (4, 9), (9, 10), (10, 13)], [1, 2, 2, 0, 1]),
                          [{"start": 0, "end": 9, "label": "PERSON"}, {"start": 10, "end": 13, "label": "PERSON"}])
+
+    def test_viterbi_uses_future_evidence_without_orphan_inside_labels(self):
+        logits = np.full((3, 17), -100, dtype=np.float32)
+        logits[0, [0, 3, 4]] = [6, 5, 50]
+        logits[1, [0, 4]] = [0, 10]
+        logits[2, [0, 2]] = [6, 20]
+        self.assertEqual(viterbi(logits).tolist(), [3, 4, 0])
+        self.assertEqual(viterbi(np.empty((0, 17))).tolist(), [])
 
     def test_partial_tokens_and_uncertain_regions_never_become_negative_targets(self):
         record = {"text": "Jane Smith and code", "spans": [{"start": 1, "end": 4, "label": "PERSON"}],

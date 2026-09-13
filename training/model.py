@@ -110,6 +110,26 @@ def targets(record, ranges):
     return y
 
 
+def viterbi(logits):
+    """Select the highest-scoring BIO path with valid I-label transitions."""
+    count, classes = logits.shape
+    scores = np.full(classes, -np.inf, dtype=np.float64)
+    scores[0] = 0
+    history = np.empty((count, classes), dtype=np.uint8)
+    inside = np.arange(2, classes, 2)
+    labels = np.empty(count, dtype=np.int64)
+    for index, row in enumerate(logits):
+        previous = np.full(classes, scores.argmax(), dtype=np.uint8)
+        previous[inside] = np.where(scores[inside - 1] >= scores[inside], inside - 1, inside)
+        history[index] = previous
+        scores = row.astype(np.float64) + scores[previous]
+    best = scores.argmax()
+    for index in range(count - 1, -1, -1):
+        labels[index] = best
+        best = history[index, best]
+    return labels
+
+
 def decode(ranges, labels):
     spans = []
     current = None
