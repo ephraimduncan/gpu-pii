@@ -169,12 +169,44 @@ try {
   await command("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }, sessionId);
   const offline = await evaluate(`(async()=>{let fetchBlocked=false;try{await fetch('./model.json?offline=1',{cache:'no-store'})}catch{fetchBlocked=true}const text='Offline email: offline@example.com';const prediction=await offlineDetector.value.detect(text);offlineDetector.value.dispose();if(!fetchBlocked||!prediction.ok||!prediction.value.some(s=>s.label==='EMAIL'&&text.slice(s.start,s.end)==='offline@example.com'))throw new Error('Offline inference check failed');return {fetchBlocked,prediction}})()`);
   await command("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, sessionId);
+  await command("Page.navigate", { url: `${base}/consumer.html` }, sessionId);
+  const button = await evaluate(`new Promise((resolve,reject)=>{
+    const until=Date.now()+30000;
+    const timer=setInterval(()=>{
+      const button=document.querySelector('#run');
+      if(button&&!button.disabled){
+        clearInterval(timer);
+        const bounds=button.getBoundingClientRect();
+        resolve({x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2});
+      }else if(Date.now()>until){
+        clearInterval(timer);reject(new Error('Consumer did not load'));
+      }
+    },25);
+  })`);
+  await command("Input.dispatchMouseEvent", { type: "mousePressed", ...button, button: "left", clickCount: 1 }, sessionId);
+  await command("Input.dispatchMouseEvent", { type: "mouseReleased", ...button, button: "left", clickCount: 1 }, sessionId);
+  const consumer = await evaluate(`new Promise((resolve,reject)=>{
+    const until=Date.now()+30000;
+    const timer=setInterval(()=>{
+      const output=document.querySelector('#output')?.textContent;
+      if(!document.querySelector('#run')?.disabled&&output?.startsWith('{')){
+        clearInterval(timer);
+        const result=JSON.parse(output);
+        if(!result.ok||result.value.length!==1||result.value[0].label!=='EMAIL'
+          ||result.value[0].start!==7||result.value[0].end!==27){
+          reject(new Error('Built consumer returned incorrect spans: '+output));
+        }else resolve(result);
+      }else if(Date.now()>until){
+        clearInterval(timer);reject(new Error('Consumer inference timed out'));
+      }
+    },25);
+  })`);
   if (corpus) {
     while (networkRequests.size > 0) await Promise.all([...networkRequests]);
     if (requestError) throw requestError;
     if (blockedOrigin) throw new Error(`External browser request blocked: ${blockedOrigin}`);
   }
-  const report = { measuredAt: new Date().toISOString(), browser: version.Browser, demoStartup, navigationMilliseconds, checks, benchmark, ...(corpusParity ? { corpusParity } : {}), offline, resources };
+  const report = { measuredAt: new Date().toISOString(), browser: version.Browser, demoStartup, navigationMilliseconds, checks, benchmark, ...(corpusParity ? { corpusParity } : {}), offline, consumer, resources };
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(report, null, 2) + "\n");
   console.log(JSON.stringify({ output, checks: checks.checks, offline: offline.fetchBlocked, runtime: checks.runtime, maxAbsoluteError: checks.maxAbsoluteError }));

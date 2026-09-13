@@ -148,6 +148,7 @@ bash autoresearch.sh
 
 `BENCHMARK_URL` and `BENCHMARK_CDP` can select different local endpoints. The benchmark does not download dependencies or data.
 It rebuilds the current checkpoint export and application, then executes Python inference and real browser inference.
+Each run also executes the Python and Bun suites and activates the built HTML consumer through native browser input.
 
 The fixed workload includes all 36,000 training documents, 3,000 validation documents, and 52 project-authored challenge documents.
 `evaluation/benchmark.json` pins the input digests and targets. Changed inputs cause failure rather than a silent benchmark change.

@@ -10,6 +10,8 @@ export UV_OFFLINE=1
 base="${BENCHMARK_URL:-http://127.0.0.1:4173}"
 cdp="${BENCHMARK_CDP:-http://127.0.0.1:9224}"
 mkdir -p runs/benchmark
+uv run --offline --frozen python -m unittest discover -s tests -p 'test_*.py'
+bun run test
 uv run --offline --frozen python -m training.export
 bun run build
 node scripts/assets.mjs
