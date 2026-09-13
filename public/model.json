@@ -2,8 +2,8 @@
   "format": 1,
   "architecture": {
     "vocabSize": 8744,
-    "embeddingSize": 48,
-    "hiddenSize": 48,
+    "embeddingSize": 96,
+    "hiddenSize": 96,
     "featureCount": 6,
     "convKernelSize": 3,
     "convDilations": [
@@ -37,98 +37,98 @@
     "B-IP_ADDRESS",
     "I-IP_ADDRESS"
   ],
-  "byteLength": 1821380,
-  "sha256": "e168c52d1a7a1b789909365530d3004dc1a08717c4a553a0f42736f37e9cbb66",
+  "byteLength": 3919172,
+  "sha256": "ec9d1a6a2cfb948b21bb59cfd6bd8976ad5b234ace2f333a05300d59a6dfa3c5",
   "tensors": {
     "embedding": {
       "shape": [
         8744,
-        48
+        96
       ],
       "offset": 0
     },
     "conv0Weight": {
       "shape": [
-        48,
-        48,
+        96,
+        96,
         3
       ],
-      "offset": 419712
+      "offset": 839424
     },
     "conv0Bias": {
       "shape": [
-        48
+        96
       ],
-      "offset": 426624
+      "offset": 867072
     },
     "conv1Weight": {
       "shape": [
-        48,
-        48,
+        96,
+        96,
         3
       ],
-      "offset": 426672
+      "offset": 867168
     },
     "conv1Bias": {
       "shape": [
-        48
+        96
       ],
-      "offset": 433584
+      "offset": 894816
     },
     "conv2Weight": {
       "shape": [
-        48,
-        48,
+        96,
+        96,
         3
       ],
-      "offset": 433632
+      "offset": 894912
     },
     "conv2Bias": {
       "shape": [
-        48
+        96
       ],
-      "offset": 440544
+      "offset": 922560
     },
     "conv3Weight": {
       "shape": [
-        48,
-        48,
+        96,
+        96,
         3
       ],
-      "offset": 440592
+      "offset": 922656
     },
     "conv3Bias": {
       "shape": [
-        48
+        96
       ],
-      "offset": 447504
+      "offset": 950304
     },
     "conv4Weight": {
       "shape": [
-        48,
-        48,
+        96,
+        96,
         3
       ],
-      "offset": 447552
+      "offset": 950400
     },
     "conv4Bias": {
       "shape": [
-        48
+        96
       ],
-      "offset": 454464
+      "offset": 978048
     },
     "classifierWeight": {
       "shape": [
         17,
-        48
+        96
       ],
-      "offset": 454512
+      "offset": 978144
     },
     "classifierBias": {
       "shape": [
         17
       ],
-      "offset": 455328
+      "offset": 979776
     }
   }
 }

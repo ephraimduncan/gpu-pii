@@ -6,7 +6,7 @@ import torch
 from torch import nn
 
 LABELS = ["PERSON", "EMAIL", "PHONE", "ADDRESS", "DATE_OF_BIRTH", "US_SSN", "PAYMENT_CARD", "IP_ADDRESS"]
-WIDTH = 48
+WIDTH = 96
 VOCAB = 8744
 DILATIONS = [1, 2, 4, 8, 16]
 HALO = sum(DILATIONS)
@@ -34,7 +34,7 @@ class Model(nn.Module):
             mask = (torch.arange(features.shape[1], device=features.device)[None, :] < lengths[:, None])[:, None, :]
             x = x * mask
         for conv in self.convs:
-            x = (x + nn.functional.dropout(conv(x), p=0.1, training=self.training)).relu()
+            x = (x + nn.functional.dropout(conv(x), p=0.15, training=self.training)).relu()
             if mask is not None:
                 x = x * mask
         return self.classifier(x.transpose(1, 2))

@@ -1,0 +1,82 @@
+{
+  "metrics": {
+    "train_documents": 36000,
+    "train_micro_f1_pct": 99.80314434596713,
+    "train_macro_f1_pct": 99.83147800706308,
+    "train_negative_false_positive_pct": 0.16144221713978205,
+    "validation_public_documents": 1500,
+    "validation_public_micro_f1_pct": 96.12455576239634,
+    "validation_public_macro_f1_pct": 97.41890073658904,
+    "validation_public_negative_false_positive_pct": 1.488833746898263,
+    "validation_generated_documents": 1500,
+    "validation_generated_micro_f1_pct": 96.10807333547764,
+    "validation_generated_macro_f1_pct": 96.22763293672119,
+    "validation_generated_negative_false_positive_pct": 0,
+    "challenges_documents": 52,
+    "challenges_micro_f1_pct": 74.66666666666666,
+    "challenges_macro_f1_pct": 77.2420634920635,
+    "challenges_negative_false_positive_pct": 25,
+    "train_f1_pct": 99.80314434596713,
+    "unfamiliar_f1_pct": 74.66666666666666,
+    "download_bytes": 3947169,
+    "demo_bytes": 3947169,
+    "standalone_bytes": 3942923,
+    "startup_median_ms": 32.1000000089407,
+    "startup_p95_ms": 135.40000000596046,
+    "first_inference_p95_ms": 1.1000000089406967,
+    "gpu_buffer_bytes": 4394324,
+    "browser_parity_documents": 3052,
+    "warm_128_p95_ms": 1,
+    "throughput_128_units_per_second": 182857.1459711815,
+    "warm_1024_p95_ms": 3.2000000029802322,
+    "throughput_1024_units_per_second": 487619.04900306475,
+    "warm_8192_p95_ms": 10.199999988079071,
+    "throughput_8192_units_per_second": 890434.7823202497,
+    "warm_32768_p95_ms": 39,
+    "throughput_32768_units_per_second": 888021.6804319657,
+    "js_heap_sampled_max_bytes": 62475606,
+    "targets_met": 0
+  },
+  "targets": {
+    "unfamiliar_f1_pct": 90,
+    "train_f1_pct": 99,
+    "download_bytes": 5000000,
+    "warm_32768_p95_ms": 50,
+    "startup_median_ms": 100
+  },
+  "passed": {
+    "unfamiliar_f1_pct": false,
+    "train_f1_pct": true,
+    "download_bytes": true,
+    "warm_32768_p95_ms": true,
+    "startup_median_ms": true
+  },
+  "model_sha256": "ec9d1a6a2cfb948b21bb59cfd6bd8976ad5b234ace2f333a05300d59a6dfa3c5",
+  "workload_sha256": "359dc83e10a08d3cca147da7591bab6848e52142a5653a74a307d601c3e96a9f",
+  "host": {
+    "system": "Darwin",
+    "release": "25.6.0",
+    "machine": "arm64"
+  },
+  "browser": "Chrome/150.0.7871.24",
+  "runtime": {
+    "adapter": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "device": "",
+      "description": "",
+      "fallback": false
+    },
+    "precision": "float32",
+    "allocatedGpuBytes": 4394324
+  },
+  "quality_report": "benchmark-quality.json",
+  "browser_report": "browser.json",
+  "caveats": [
+    "Development scores are not blind or human-reviewed evidence.",
+    "A completed measurement can miss the model targets; targets_met reports this separately.",
+    "Size is the larger uncompressed demo or standalone download, not weights alone.",
+    "Timing varies with hardware load. HTTP caches are cleared; driver caches can remain warm.",
+    "GPU buffers and sampled page heap do not measure full browser or driver memory."
+  ]
+}

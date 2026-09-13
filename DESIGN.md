@@ -22,20 +22,21 @@ Six feature IDs describe each token:
 5. Code-point length capped at 15, at offset 8720.
 6. Kind at offset 8736: letters=0, digits=1, horizontal space=2, newline=3, other=4.
 
-The vocabulary has 8744 rows. All features use one randomly initialized embedding table with 48 channels.
+The vocabulary has 8744 rows. The delivered model uses one randomly initialized embedding table with 96 channels.
 The model applies ReLU to the sum of six embeddings.
-During training only, the model drops each token hash embedding with probability 0.5 and multiplies retained values by 2.
-Other feature embeddings remain present. This adds no parameters or browser operations.
-Five width-48 convolutions use kernel size 3 and dilations 1, 2, 4, 8, and 16.
-Each layer computes `relu(x + conv(x))`, with zero padding and learned bias.
+During training only, the model replaces each letter-token hash with a random hash with probability 0.5.
+Other feature IDs remain unchanged. This adds no parameters or browser operations.
+Five width-96 convolutions use kernel size 3 and dilations 1, 2, 4, 8, and 16.
+Each layer computes `relu(x + conv(x))`, with zero padding and learned bias. Training applies 15% dropout to each convolution branch.
 A linear classifier produces 17 logits: O, then B/I pairs in taxonomy order.
 The taxonomy order is PERSON, EMAIL, PHONE, ADDRESS, DATE_OF_BIRTH, US_SSN, PAYMENT_CARD, IP_ADDRESS.
 The output uses argmax. An orphan I starts a span. A B starts a new span. No semantic regex changes predictions.
 
 The browser uses custom WebGPU FP32 kernels, not a CPU model or an inference server.
-Weights use little-endian float32 in this order: embedding [8744,48], then five convolution weights [48,48,3] and biases [48], then classifier weight [17,48] and bias [17].
+For width W, weights use little-endian float32 in this order: embedding [8744,W], five convolution weights [W,W,3] and biases [W], classifier weight [17,W], and bias [17].
 The manifest records the architecture, labels, byte count, SHA-256, and tensor offsets in float elements.
-The browser checks the complete manifest and weight digest before inference.
+The browser validates equal embedding and hidden widths, derived tensor shapes and offsets, total weight bytes, and the weight digest before inference.
+GPU buffer sizes, dispatch counts, and shader offsets use the validated width. The complete download limit remains a separate benchmark requirement.
 The trained checkpoint and export keep the same precision.
 
 Windows have 512 tokens, with 31 context tokens on each side of each 450-token core.
@@ -72,7 +73,8 @@ Incomplete address components and uncertain regions are masked or excluded under
 Generated train, validation, and test sets use separate template families, entity pools, and seeds.
 Public documents use duplicate and delexicalized-family controls before split assignment.
 The official public test split never enters training or model selection.
-Validation alone selects the checkpoint. Final evaluation is frozen before training and runs after selection.
+Validation macro F1 selects the epoch within each training run. The public and generated test files remain outside the research loop.
+The frozen challenge set contributes to comparison between research candidates. It is development evidence, not an independent final test.
 Agent-authored challenge labels are not human-reviewed labels.
 
 ## Evaluation

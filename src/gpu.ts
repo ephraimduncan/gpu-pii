@@ -8,7 +8,6 @@ const COMPUTE = 4;
 const TOKEN_LIMIT = 512;
 const FEATURE_COUNT = 6;
 const VOCAB_SIZE = 8_744;
-const HIDDEN_SIZE = 48;
 const CLASS_COUNT = 17;
 const WORKGROUP_SIZE = 64;
 
@@ -37,8 +36,8 @@ export type ModelManifest = {
   readonly format: 1;
   readonly architecture: {
     readonly vocabSize: 8_744;
-    readonly embeddingSize: 48;
-    readonly hiddenSize: 48;
+    readonly embeddingSize: number;
+    readonly hiddenSize: number;
     readonly featureCount: 6;
     readonly convKernelSize: 3;
     readonly convDilations: readonly [1, 2, 4, 8, 16];
@@ -48,7 +47,7 @@ export type ModelManifest = {
     readonly haloSize: 31;
   };
   readonly labels: ReadonlyArray<string>;
-  readonly byteLength: 1_821_380;
+  readonly byteLength: number;
   readonly sha256: string;
   readonly tensors: Readonly<Record<string, TensorLayout>>;
 };
@@ -109,12 +108,13 @@ export async function createGpuRuntime(
     return fail("GPU_DEVICE_REQUEST_FAILED", `WebGPU device request failed: ${message(cause)}`);
   }
 
+  const hiddenSize = manifest.architecture.hiddenSize;
   const buffers: GPUBuffer[] = [];
   device.pushErrorScope("validation");
   device.pushErrorScope("out-of-memory");
   let scopesOpen = true;
   try {
-    const module = device.createShaderModule({ label: "gpu-pii format-1", code: SHADER });
+    const module = device.createShaderModule({ label: "gpu-pii format-1", code: shader(hiddenSize) });
     const compilation = await module.getCompilationInfo();
     const errors = compilation.messages.filter(({ type }) => type === "error");
     if (errors.length > 0) {
@@ -152,8 +152,8 @@ export async function createGpuRuntime(
     };
     const weightBuffer = makeBuffer("gpu-pii weights", manifest.byteLength, STORAGE | COPY_DST);
     const featureBuffer = makeBuffer("gpu-pii features", TOKEN_LIMIT * FEATURE_COUNT * 4, STORAGE | COPY_DST);
-    const stateA = makeBuffer("gpu-pii state a", TOKEN_LIMIT * HIDDEN_SIZE * 4, STORAGE);
-    const stateB = makeBuffer("gpu-pii state b", TOKEN_LIMIT * HIDDEN_SIZE * 4, STORAGE);
+    const stateA = makeBuffer("gpu-pii state a", TOKEN_LIMIT * hiddenSize * 4, STORAGE);
+    const stateB = makeBuffer("gpu-pii state b", TOKEN_LIMIT * hiddenSize * 4, STORAGE);
     const logitsBuffer = makeBuffer("gpu-pii logits", TOKEN_LIMIT * CLASS_COUNT * 4, STORAGE | COPY_SRC);
     const readBuffer = makeBuffer("gpu-pii logits readback", TOKEN_LIMIT * CLASS_COUNT * 4, MAP_READ | COPY_DST);
     const paramsBuffer = makeBuffer("gpu-pii parameters", 16, UNIFORM | COPY_DST);
@@ -182,7 +182,7 @@ export async function createGpuRuntime(
 
     return {
       ok: true,
-      value: runtime(device, adapter, pipelines, bindGroup, buffers, featureBuffer, paramsBuffer, logitsBuffer, readBuffer),
+      value: runtime(device, adapter, pipelines, bindGroup, buffers, featureBuffer, paramsBuffer, logitsBuffer, readBuffer, hiddenSize),
     };
   } catch (cause) {
     const setupError = scopesOpen ? await popErrors(device).catch(() => null) : null;
@@ -205,6 +205,7 @@ function runtime(
   paramsBuffer: GPUBuffer,
   logitsBuffer: GPUBuffer,
   readBuffer: GPUBuffer,
+  hiddenSize: number,
 ): GpuRuntime {
   let disposed = false;
   let destroyed = false;
@@ -262,6 +263,7 @@ function runtime(
       tokenCount,
       lossSignal,
       () => lost,
+      hiddenSize,
     ));
     tail = result.then(() => undefined, () => undefined);
     return result;
@@ -304,6 +306,7 @@ async function infer(
   tokenCount: number,
   lossSignal: Promise<DetectorError>,
   currentLoss: () => DetectorError | null,
+  hiddenSize: number,
 ): Promise<Result<Float32Array<ArrayBuffer>>> {
   const priorLoss = currentLoss();
   if (priorLoss !== null) return { ok: false, error: priorLoss };
@@ -323,7 +326,7 @@ async function infer(
       if (pipeline === undefined) throw new Error("WebGPU pipeline set is incomplete");
       pass.setPipeline(pipeline);
       pass.setBindGroup(0, bindGroup);
-      const items = index === pipelines.length - 1 ? tokenCount * CLASS_COUNT : tokenCount * HIDDEN_SIZE;
+      const items = index === pipelines.length - 1 ? tokenCount * CLASS_COUNT : tokenCount * hiddenSize;
       pass.dispatchWorkgroups(Math.ceil(items / WORKGROUP_SIZE));
     }
     pass.end();
@@ -385,7 +388,8 @@ function message(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause);
 }
 
-const SHADER = /* wgsl */ `
+function shader(hiddenSize: number): string {
+  return /* wgsl */ `
 struct Params {
   tokenCount: u32,
   pad0: u32,
@@ -401,8 +405,12 @@ struct Params {
 @group(0) @binding(5) var<storage, read_write> logits: array<f32>;
 
 const FEATURE_COUNT: u32 = 6u;
-const HIDDEN_SIZE: u32 = 48u;
+const HIDDEN_SIZE: u32 = ${hiddenSize}u;
 const CLASS_COUNT: u32 = 17u;
+const EMBEDDING_SIZE: u32 = 8744u * HIDDEN_SIZE;
+const CONV_WEIGHTS: u32 = 3u * HIDDEN_SIZE * HIDDEN_SIZE;
+const CONV_STRIDE: u32 = CONV_WEIGHTS + HIDDEN_SIZE;
+const CLASSIFIER_START: u32 = EMBEDDING_SIZE + 5u * CONV_STRIDE;
 
 fn source(index: u32, readA: bool) -> f32 {
   if (readA) { return stateA[index]; }
@@ -443,27 +451,27 @@ fn embed(@builtin(global_invocation_id) id: vec3<u32>) {
 
 @compute @workgroup_size(64)
 fn conv0(@builtin(global_invocation_id) id: vec3<u32>) {
-  conv(id.x, 1u, 419712u, 426624u, true);
+  conv(id.x, 1u, EMBEDDING_SIZE, EMBEDDING_SIZE + CONV_WEIGHTS, true);
 }
 
 @compute @workgroup_size(64)
 fn conv1(@builtin(global_invocation_id) id: vec3<u32>) {
-  conv(id.x, 2u, 426672u, 433584u, false);
+  conv(id.x, 2u, EMBEDDING_SIZE + CONV_STRIDE, EMBEDDING_SIZE + CONV_STRIDE + CONV_WEIGHTS, false);
 }
 
 @compute @workgroup_size(64)
 fn conv2(@builtin(global_invocation_id) id: vec3<u32>) {
-  conv(id.x, 4u, 433632u, 440544u, true);
+  conv(id.x, 4u, EMBEDDING_SIZE + 2u * CONV_STRIDE, EMBEDDING_SIZE + 2u * CONV_STRIDE + CONV_WEIGHTS, true);
 }
 
 @compute @workgroup_size(64)
 fn conv3(@builtin(global_invocation_id) id: vec3<u32>) {
-  conv(id.x, 8u, 440592u, 447504u, false);
+  conv(id.x, 8u, EMBEDDING_SIZE + 3u * CONV_STRIDE, EMBEDDING_SIZE + 3u * CONV_STRIDE + CONV_WEIGHTS, false);
 }
 
 @compute @workgroup_size(64)
 fn conv4(@builtin(global_invocation_id) id: vec3<u32>) {
-  conv(id.x, 16u, 447552u, 454464u, true);
+  conv(id.x, 16u, EMBEDDING_SIZE + 4u * CONV_STRIDE, EMBEDDING_SIZE + 4u * CONV_STRIDE + CONV_WEIGHTS, true);
 }
 
 @compute @workgroup_size(64)
@@ -472,10 +480,11 @@ fn classify(@builtin(global_invocation_id) id: vec3<u32>) {
   if (index >= params.tokenCount * CLASS_COUNT) { return; }
   let token = index / CLASS_COUNT;
   let category = index % CLASS_COUNT;
-  var value = weights[455328u + category];
+  var value = weights[CLASSIFIER_START + CLASS_COUNT * HIDDEN_SIZE + category];
   for (var channel = 0u; channel < HIDDEN_SIZE; channel += 1u) {
-    value += stateB[token * HIDDEN_SIZE + channel] * weights[454512u + category * HIDDEN_SIZE + channel];
+    value += stateB[token * HIDDEN_SIZE + channel] * weights[CLASSIFIER_START + category * HIDDEN_SIZE + channel];
   }
   logits[index] = value;
 }
 `;
+}

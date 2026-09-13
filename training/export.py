@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from training.model import DILATIONS, LABELS, Model, prepare
+from training.model import DILATIONS, LABELS, Model, VOCAB, WIDTH, prepare
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
         offset += array.size
         parts.append(array.tobytes())
     binary = b"".join(parts)
-    manifest = {"format": 1, "architecture": {"vocabSize": 8744, "embeddingSize": 48, "hiddenSize": 48,
+    manifest = {"format": 1, "architecture": {"vocabSize": VOCAB, "embeddingSize": WIDTH, "hiddenSize": WIDTH,
                   "featureCount": 6, "convKernelSize": 3, "convDilations": DILATIONS, "classCount": 17,
                   "windowSize": 512, "coreSize": 450, "haloSize": 31},
                 "labels": ["O"] + [tag + "-" + label for label in LABELS for tag in ("B", "I")],

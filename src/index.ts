@@ -8,7 +8,6 @@ const CLASS_COUNT = 17;
 const CORE_SIZE = 450;
 const HALO_SIZE = 31;
 const MAX_INPUT_CODE_UNITS = 1_000_000;
-const MODEL_BYTES = 1_821_380;
 
 const MODEL_LABELS = [
   "O",
@@ -17,8 +16,6 @@ const MODEL_LABELS = [
 
 const ARCHITECTURE = {
   vocabSize: 8_744,
-  embeddingSize: 48,
-  hiddenSize: 48,
   featureCount: 6,
   convKernelSize: 3,
   convDilations: [1, 2, 4, 8, 16],
@@ -28,21 +25,22 @@ const ARCHITECTURE = {
   haloSize: 31,
 } as const;
 
-const TENSORS = {
-  embedding: { shape: [8_744, 48], offset: 0 },
-  conv0Weight: { shape: [48, 48, 3], offset: 419_712 },
-  conv0Bias: { shape: [48], offset: 426_624 },
-  conv1Weight: { shape: [48, 48, 3], offset: 426_672 },
-  conv1Bias: { shape: [48], offset: 433_584 },
-  conv2Weight: { shape: [48, 48, 3], offset: 433_632 },
-  conv2Bias: { shape: [48], offset: 440_544 },
-  conv3Weight: { shape: [48, 48, 3], offset: 440_592 },
-  conv3Bias: { shape: [48], offset: 447_504 },
-  conv4Weight: { shape: [48, 48, 3], offset: 447_552 },
-  conv4Bias: { shape: [48], offset: 454_464 },
-  classifierWeight: { shape: [17, 48], offset: 454_512 },
-  classifierBias: { shape: [17], offset: 455_328 },
-} as const satisfies Readonly<Record<string, TensorLayout>>;
+function tensorLayout(width: number) {
+  const tensors: Record<string, TensorLayout> = {};
+  let offset = 0;
+  const add = (name: string, ...shape: number[]): void => {
+    tensors[name] = { shape, offset };
+    offset += shape.reduce((size, dimension) => size * dimension, 1);
+  };
+  add("embedding", ARCHITECTURE.vocabSize, width);
+  for (let layer = 0; layer < ARCHITECTURE.convDilations.length; layer += 1) {
+    add(`conv${layer}Weight`, width, width, ARCHITECTURE.convKernelSize);
+    add(`conv${layer}Bias`, width);
+  }
+  add("classifierWeight", CLASS_COUNT, width);
+  add("classifierBias", CLASS_COUNT);
+  return { tensors, byteLength: offset * 4 };
+}
 
 /** Options for loading a browser detector. */
 export type CreateDetectorOptions = {
@@ -242,7 +240,7 @@ function parseManifest(value: unknown): Result<ModelManifest> {
   const byteLength = Reflect.get(value, "byteLength");
   const sha256 = Reflect.get(value, "sha256");
   const labels = Reflect.get(value, "labels");
-  if (format !== 1 || byteLength !== MODEL_BYTES) {
+  if (format !== 1) {
     return fail("MODEL_MANIFEST_INVALID", "Model manifest format or byte length does not match format 1");
   }
   if (typeof sha256 !== "string" || !/^[0-9a-f]{64}$/.test(sha256)) {
@@ -257,7 +255,7 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     typeof architecture !== "object"
     || architecture === null
     || Array.isArray(architecture)
-    || !hasKeys(architecture, Object.keys(ARCHITECTURE))
+    || !hasKeys(architecture, [...Object.keys(ARCHITECTURE), "embeddingSize", "hiddenSize"])
   ) {
     return fail("MODEL_MANIFEST_INVALID", "Model manifest architecture fields do not match format 1");
   }
@@ -266,17 +264,26 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     const matches = Array.isArray(expected) ? sameArray(actual, expected) : actual === expected;
     if (!matches) return fail("MODEL_MANIFEST_INVALID", `Model architecture field ${name} does not match format 1`);
   }
+  const width: unknown = Reflect.get(architecture, "hiddenSize");
+  if (typeof width !== "number" || !Number.isInteger(width) || width < 1 || width > 128
+    || Reflect.get(architecture, "embeddingSize") !== width) {
+    return fail("MODEL_MANIFEST_INVALID", "Model embedding and hidden widths must match and be integers from 1 to 128");
+  }
+  const expectedLayout = tensorLayout(width);
+  if (byteLength !== expectedLayout.byteLength || expectedLayout.byteLength > 5_000_000) {
+    return fail("MODEL_MANIFEST_INVALID", "Model byte length does not match its architecture or exceeds the weight limit");
+  }
 
   const tensors = Reflect.get(value, "tensors");
   if (
     typeof tensors !== "object"
     || tensors === null
     || Array.isArray(tensors)
-    || !hasKeys(tensors, Object.keys(TENSORS))
+    || !hasKeys(tensors, Object.keys(expectedLayout.tensors))
   ) {
     return fail("MODEL_MANIFEST_INVALID", "Model manifest tensor fields do not match format 1");
   }
-  for (const [name, expected] of Object.entries(TENSORS)) {
+  for (const [name, expected] of Object.entries(expectedLayout.tensors)) {
     const tensor = Reflect.get(tensors, name);
     if (
       typeof tensor !== "object"
@@ -298,11 +305,11 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     ok: true,
     value: {
       format: 1,
-      architecture: ARCHITECTURE,
+      architecture: { ...ARCHITECTURE, embeddingSize: width, hiddenSize: width },
       labels: MODEL_LABELS,
-      byteLength: MODEL_BYTES,
+      byteLength: expectedLayout.byteLength,
       sha256,
-      tensors: TENSORS,
+      tensors: expectedLayout.tensors,
     },
   };
 }

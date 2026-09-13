@@ -1,6 +1,6 @@
 {
   "checkpoint": "artifacts/model.pt",
-  "epoch": 8,
+  "epoch": 53,
   "selection": "validation macro exact entity F1",
   "sets": {
     "data/test-public.jsonl": {
@@ -9,176 +9,127 @@
         "categories": {
           "PERSON": {
             "gold": 1894,
-            "predicted": 2010,
-            "tp": 1790,
-            "fp": 220,
-            "fn": 104,
-            "boundary_errors": 59,
-            "missed_no_overlap": 53,
-            "precision": 0.8905472636815921,
-            "recall": 0.9450897571277719,
-            "f1": 0.9170081967213115
+            "predicted": 1951,
+            "tp": 1844,
+            "fp": 107,
+            "fn": 50,
+            "boundary_errors": 27,
+            "missed_no_overlap": 30,
+            "precision": 0.9451563300871348,
+            "recall": 0.9736008447729673,
+            "f1": 0.9591677503250975
           },
           "EMAIL": {
             "gold": 1164,
-            "predicted": 1191,
-            "tp": 1153,
-            "fp": 38,
-            "fn": 11,
-            "boundary_errors": 9,
+            "predicted": 1165,
+            "tp": 1160,
+            "fp": 5,
+            "fn": 4,
+            "boundary_errors": 0,
             "missed_no_overlap": 4,
-            "precision": 0.9680940386230059,
-            "recall": 0.9905498281786942,
-            "f1": 0.9791932059447983
+            "precision": 0.9957081545064378,
+            "recall": 0.9965635738831615,
+            "f1": 0.9961356805495921
           },
           "PHONE": {
             "gold": 481,
-            "predicted": 489,
-            "tp": 474,
-            "fp": 15,
-            "fn": 7,
-            "boundary_errors": 8,
+            "predicted": 483,
+            "tp": 479,
+            "fp": 4,
+            "fn": 2,
+            "boundary_errors": 1,
             "missed_no_overlap": 1,
-            "precision": 0.9693251533742331,
-            "recall": 0.9854469854469855,
-            "f1": 0.977319587628866
+            "precision": 0.9917184265010351,
+            "recall": 0.9958419958419958,
+            "f1": 0.9937759336099584
           },
           "ADDRESS": {
             "gold": 341,
-            "predicted": 363,
-            "tp": 323,
-            "fp": 40,
-            "fn": 18,
-            "boundary_errors": 31,
-            "missed_no_overlap": 1,
-            "precision": 0.8898071625344353,
-            "recall": 0.9472140762463344,
-            "f1": 0.9176136363636364
+            "predicted": 352,
+            "tp": 334,
+            "fp": 18,
+            "fn": 7,
+            "boundary_errors": 12,
+            "missed_no_overlap": 2,
+            "precision": 0.9488636363636364,
+            "recall": 0.9794721407624634,
+            "f1": 0.963924963924964
           },
           "DATE_OF_BIRTH": {
             "gold": 333,
-            "predicted": 340,
+            "predicted": 334,
             "tp": 330,
-            "fp": 10,
+            "fp": 4,
             "fn": 3,
-            "boundary_errors": 3,
-            "missed_no_overlap": 1,
-            "precision": 0.9705882352941176,
+            "boundary_errors": 4,
+            "missed_no_overlap": 0,
+            "precision": 0.9880239520958084,
             "recall": 0.990990990990991,
-            "f1": 0.9806835066864785
+            "f1": 0.9895052473763118
           },
           "US_SSN": {
             "gold": 117,
-            "predicted": 124,
+            "predicted": 117,
             "tp": 117,
-            "fp": 7,
+            "fp": 0,
             "fn": 0,
             "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.9435483870967742,
+            "precision": 1.0,
             "recall": 1.0,
-            "f1": 0.970954356846473
+            "f1": 1.0
           },
           "PAYMENT_CARD": {
             "gold": 262,
-            "predicted": 266,
-            "tp": 253,
-            "fp": 13,
-            "fn": 9,
-            "boundary_errors": 10,
+            "predicted": 265,
+            "tp": 259,
+            "fp": 6,
+            "fn": 3,
+            "boundary_errors": 2,
             "missed_no_overlap": 2,
-            "precision": 0.9511278195488722,
-            "recall": 0.9656488549618321,
-            "f1": 0.9583333333333333
+            "precision": 0.9773584905660377,
+            "recall": 0.9885496183206107,
+            "f1": 0.98292220113852
           },
           "IP_ADDRESS": {
             "gold": 212,
-            "predicted": 219,
-            "tp": 209,
-            "fp": 10,
-            "fn": 3,
-            "boundary_errors": 3,
+            "predicted": 216,
+            "tp": 212,
+            "fp": 4,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.954337899543379,
-            "recall": 0.9858490566037735,
-            "f1": 0.9698375870069605
+            "precision": 0.9814814814814815,
+            "recall": 1.0,
+            "f1": 0.9906542056074767
           }
         },
         "micro": {
           "gold": 4804,
-          "predicted": 5002,
-          "tp": 4649,
-          "fp": 353,
-          "fn": 155,
-          "boundary_errors": 123,
-          "missed_no_overlap": 62,
-          "precision": 0.9294282287085166,
-          "recall": 0.9677352206494588,
-          "f1": 0.9481949826636753
+          "predicted": 4883,
+          "tp": 4735,
+          "fp": 148,
+          "fn": 69,
+          "boundary_errors": 46,
+          "missed_no_overlap": 39,
+          "precision": 0.9696907638746672,
+          "recall": 0.9856369691923397,
+          "f1": 0.9775988438112935
         },
-        "macro_f1": 0.9588679263164822,
+        "macro_f1": 0.9845107478164901,
         "negative_only_documents": 342,
-        "negative_documents_with_false_positives": 14,
-        "ignored_predictions": 3654,
+        "negative_documents_with_false_positives": 8,
+        "ignored_predictions": 2550,
         "errors": [
           {
-            "id": "nemotron-test-727ec3a86a904cf4a2d2b336d33256eb",
-            "text": "### Insurance Customer Service Policy\n\n**Service Standards**\n\nOur commitment to excellent customer service is reflected in our service standards. All customer inquiries and complaints will be addressed promptly and professionally. Our service level agreements ensure that responses to inquiries via email (mmanders1998@gmail.com) or phone (740-726-0548) are provided within 24 hours. In cases where further investigation is required, updates will be provided every 48 hours until resolution.\n\n**Communication Protocols**\n\nAll communication with customers will be conducted through secure channels. Customers can access their policy information and make updates through our secure online portal. The http cookie user_session=jf8k7m3n9q4p5r6s; Path=/; HttpOnly; Secure; SameSite=Lax will be used to ensure the security of your session. For sensitive information, customers may be required to provide additional authentication, such as their customer ID 7283948757.\n\n**Complaint Handling**\n\nComplaints can be submitted via email to mmanders1998@gmail.com or by phone at 740-726-0548. Each complaint will be logged with a unique reference number and tracked through our system. Customers will receive an acknowledgment of their complaint within 24 hours. Escalation processes are in place to ensure that unresolved complaints are reviewed by senior management.\n\n**Performance Metrics**\n\nOur performance metrics include response times, resolution rates, and customer satisfaction scores. We continuously monitor these metrics to ensure we meet our service level agreements. Customers can provide feedback on our services through our online portal or by contacting our customer service team at 740-726-0548.\n\n**Policy Administration**\n\nPolicy administration guidelines ensure that all policies are managed efficiently and accurately. Customers can update their policy details, including changes to their email address (mmanders1998@gmail.com) or phone number (740-726-0548), through our secure online portal. For security reasons, customers will need to provide their customer ID 7283948757 and password Riverflow@2025 to make these changes.",
+            "id": "nemotron-test-066e33747c8e4de7a8a88f61b8f458ed",
+            "text": "### Match Report\n\n**Date:** 15.07.2024\n**Teams:** Jordan National Football Team vs. Opponent\n**Location:** 488168\n\n**Final Score:**\nJordan 2 - Opponent 1\n\n**Key Events:**\n- 30th minute: Jordan scores the first goal.\n- 45th minute: Opponent scores a goal.\n- 70th minute: Jordan scores the winning goal.\n\n**Player Statistics:**\n- Top Scorer: Jordan Player 1 (2 goals)\n- Most Assists: Jordan Player 2 (1 assist)\n\n**Narrative Summary:**\nThe match held on 15.07.2024, in the country of Jordan, was a thrilling encounter between the Jordan National Football Team and their opponent. The game, which took place at 488168, saw Jordan take an early lead with a goal in the 30th minute. The opponent equalized just before halftime, setting the stage for a tense second half. In the 70th minute, Jordan secured the victory with a crucial goal. The final score was 2-1 in favor of Jordan. The mac address 00:37:CF:1A:5E:2F was used to record the match, ensuring all key moments were captured accurately.",
             "missed": [],
             "false_positive": [
               [
-                305,
-                306,
-                "EMAIL"
-              ],
-              [
-                1912,
-                1913,
-                "EMAIL"
-              ],
-              [
-                1953,
-                1954,
-                "PHONE"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-9938a825e51f4c788ae70a8e99310702",
-            "text": "I, Yousef Al-Rashid, with email address yousef.life@lifebloom.sa, am writing to request a reconsideration of my recent claim. My date of birth is 1964-05-30. I reside at King Fahd Road, Bldg 32, Al-Kharj, Riyadh. I am submitting this form at 18:22. The claim number is XXX-2345, and the date of loss was 12/15/2023. The cause of loss was a fire. I believe there are additional circumstances that warrant a review of the decision. Please find a list of supporting documents attached, including a biometric identifier BIO-6724891573. I have also included a fax number +966 1 456-2389 for further communication. I look forward to your prompt response. Please contact me through the email address yousef.life@lifebloom.sa.",
-            "missed": [],
-            "false_positive": [
-              [
-                272,
-                273,
-                "US_SSN"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-c1132012d10849569f889b95ead79d03",
-            "text": "To configure the Docker system on your server, follow these step-by-step instructions. This guide assumes you have already installed Docker on your system. If not, you can download it from the url https://docker.com.\n\n### Prerequisites\n\nBefore you begin, ensure you have the following:\n\n- Docker installed on your server.\n- An API key for Docker Hub, which can be obtained by registering at Docker Hub. For this guide, we will use the api key 6a8c1f2c-7b34-42d6-8f1e-5d09a3c7b4e2.\n- Administrative access to the server.\n\n### Step-by-Step Instructions\n\n1. **Login to Docker Hub**\n\n   Open your terminal and log in to Docker Hub using the following command:\n\n   ```\n   docker login\n   ```\n\n   Enter your Docker Hub username and the api key 6a8c1f2c-7b34-42d6-8f1e-5d09a3c7b4e2 when prompted.\n\n2. **Pull a Docker Image**\n\n   Pull a Docker image from Docker Hub. For example, to pull the latest Ubuntu image, use the following command:\n\n   ```\n   docker pull ubuntu:latest\n   ```\n\n3. **Run a Docker Container**\n\n   Run a Docker container using the pulled image. For example, to run an Ubuntu container, use the following command:\n\n   ```\n   docker run -it ubuntu:latest\n   ```\n\n4. **Configure Network Settings**\n\n   To configure network settings, you need to edit the Docker daemon configuration file. Open the file located at /etc/docker/daemon.json and add the following JSON configuration:\n\n   ```\n   {\n     \"ipv4\": \"12.231.54.217\",\n     \"ipv6\": \"1f8a:3d2c:9b7e:4f1a:5d6b:c7e2:8f9a:2b3d\"\n   }\n   ```\n\n   Save the file and restart the Docker service using the following command:\n\n   ```\n   sudo systemctl restart docker\n   ```\n\n5. **Schedule a Backup**\n\n   It is recommended to schedule regular backups of your Docker containers. You can use a cron job to automate this process. Open the cron job file using the following command:\n\n   ```\n   crontab -e\n   ```\n\n   Add a new line to schedule a backup at the desired time. For example, to schedule a backup every day at 2:00 AM, add the following line:\n\n   ```\n   0 2 * * * docker commit $(docker ps -q) backup_image && docker save -o /path/to/backup.tar backup_image\n   ```\n\n6. **Contact Support**\n\n   If you encounter any issues during the configuration process, you can contact support at the email declan@auroratech.com.au for assistance. Please include the date time 2024-01-09T13:41:45 and a detailed description of the problem in your email.\n\n### Troubleshooting Tips\n\n- If you encounter network connectivity issues, verify the IP addresses configured in the daemon.json file.\n- Ensure that the API key is valid and has the necessary permissions.\n- Check the Docker logs for any error messages using the following command:\n\n  ```\n  docker logs <container_id>\n  ```\n\n### Appendices\n\n#### Reference Tables\n\n| Field | Value |\n|-------|-------|\n| API Key | 6a8c1f2c-7b34-42d6-8f1e-5d09a3c7b4e2 |\n| Backup Schedule | Daily at 2:00 AM |\n| Support Email | declan@auroratech.com.au |\n| IPv4 Address | 12.231.54.217 |\n| IPv6 Address | 1f8a:3d2c:9b7e:4f1a:5d6b:c7e2:8f9a:2b3d |\n| Date for Backup | November 15, 2024 |\n\nThis guide should help you successfully configure your Docker system. If you have any further questions or need additional assistance, please do not hesitate to reach out to support at the email declan@auroratech.com.au.",
-            "missed": [],
-            "false_positive": [
-              [
-                339,
-                349,
+                354,
+                355,
                 "PERSON"
-              ],
-              [
-                397,
-                398,
-                "PERSON"
-              ],
-              [
-                847,
-                857,
-                "PERSON"
-              ],
-              [
-                2247,
-                2248,
-                "EMAIL"
               ]
             ]
           },
@@ -195,93 +146,26 @@
             "false_positive": []
           },
           {
-            "id": "nemotron-test-3ae1b7d5a0db43d6a07dcce7e83ecd2f",
-            "text": "| Transaction Date | Type       | Amount  | Balance      | Credit/Debit Card Number       | Account Number          |\n|------------------|------------|---------|--------------|-------------------------------|--------------------------|\n| 15/07/2026       | Purchase   | $150.00 | $5,234.56    | 4929 3875 4612 8763          | FR76-2000-1010-0200-0001-00 |\n| 14/07/2026       | Payment    | -$200.00| $5,384.56    | 4929 3875 4612 8763          | FR76-2000-1010-0200-0001-00 |\n| 13/07/2026       | Purchase   | $50.00  | $5,584.56    | 4929 3875 4612 8763          | FR76-2000-1010-0200-0001-00 |",
-            "missed": [
-              [
-                295,
-                314,
-                "PAYMENT_CARD"
-              ],
-              [
-                415,
-                434,
-                "PAYMENT_CARD"
-              ]
-            ],
-            "false_positive": [
-              [
-                295,
-                309,
-                "PAYMENT_CARD"
-              ],
-              [
-                415,
-                429,
-                "PAYMENT_CARD"
-              ],
-              [
-                430,
-                434,
-                "PAYMENT_CARD"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-281be8ec88a549218d3e60e114421026",
-            "text": "Linda Hume, policyholder, is requesting modifications to her life insurance policy with certificate license number A3719582. The requested changes include an update to the beneficiary and an adjustment to the coverage amount. Please review the changes and sign below to authorize the modifications.",
-            "missed": [
-              [
-                0,
-                10,
-                "PERSON"
-              ]
-            ],
-            "false_positive": [
-              [
-                0,
-                6,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-bd2e8940a6d84225876eebcefa5639c0",
-            "text": "**Credit and Promissory Note**\n\n**Principal Amount:** $10,000.00\n\n**Interest Rate:** 5% per annum\n\n**Repayment Terms:** The borrower agrees to repay the principal amount of $10,000.00 along with interest at the rate of 5% per annum. Payments will be made monthly, starting from the credit debit card number 5412 3456 7890 1234, on the account number 097-2357491028.\n\n**Maturity Date:** December 31, 2025\n\n**Signatures:**\n\n_________________________\nBorrower\n\n_________________________\nLender",
+            "id": "nemotron-test-d41c22fa05b84c388cc59d57d84186ad",
+            "text": "### Election Day Schedule\n\n**Date**: 07/15/2024\n\n**Polling Station Hours**:\n- Opening Time: 08:23:45\n- Closing Time: 19:00:00\n\n**Location**:\n- **Country**: USA\n- **State**: TX\n- **County**: Hays County\n- **City**: Driftwood\n- **Street Address**: 208 Central Ave\n\n**Voting Procedures**:\n- Voters must present valid identification.\n- Polling stations will follow standard procedures for voting, including the use of voting machines and paper ballots.\n- Voters with special needs will be accommodated with assistance upon request.\n\n**Timeline of Election Events**:\n- 07:00:00 - Poll workers arrive at the polling station.\n- 07:30:00 - Polling station is set up and ready for voters.\n- 08:23:45 - Polling station opens for voting.\n- 19:00:00 - Polling station closes for voting.\n- 19:05:00 - Vote counting begins.\n- 20:00:00 - Preliminary results are announced.",
             "missed": [],
             "false_positive": [
               [
-                484,
-                490,
+                575,
+                579,
                 "PERSON"
               ]
             ]
           },
           {
-            "id": "nemotron-test-d951c738ebd84b7cb0a1028aa62a316b",
-            "text": "| Field                | Details                                                                 |\n|----------------------|-------------------------------------------------------------------------|\n| Client Name          | Yeu Sok                                                                 |\n| Customer ID          | SM-49182                                                                |\n| Feedback Date        | 15.11.2026                                                                |\n| Consultant Name      | ys0823                                                                   |\n| Project Details      | Strategic Planning for ApexInsight Consulting                         |\n| Satisfaction Ratings | 5                                                                         |\n| Verbatim Comments    | \"The consultation was extremely helpful. ys0823 provided valuable insights and tailored strategies that align perfectly with our goals at ApexInsight Consulting.\" |\n| Recommendations      | Continue to offer specialized consulting services and maintain high standards of client interaction. |\n| Action Plan          | Ensure regular follow-ups with clients via their preferred email, soky@gmail.com, to address any emerging needs or concerns. |\n\n| Field                | Details                                                                 |\n|----------------------|-------------------------------------------------------------------------|\n| Client Name          | Yeu Sok                                                                 |\n| Customer ID          | SM-49182                                                                |\n| Feedback Date        | 15.11.2026                                                                |\n| Consultant Name      | ys0823                                                                   |\n| Project Details      | Strategic Planning for ApexInsight Consulting                         |\n| Satisfaction Ratings | 5                                                                         |\n| Verbatim Comments    | \"The consultation was extremely helpful. ys0823 provided valuable insights and tailored strategies that align perfectly with our goals at ApexInsight Consulting.\" |\n| Recommendations      | Continue to offer specialized consulting services and maintain high standards of client interaction. |\n| Action Plan          | Ensure regular follow-ups with clients via their preferred email, soky@gmail.com, to address any emerging needs or concerns. |",
-            "missed": [
-              [
-                223,
-                230,
-                "PERSON"
-              ],
-              [
-                1489,
-                1496,
-                "PERSON"
-              ]
-            ],
+            "id": "nemotron-test-c4dba579818e427c91bcc5686c03440b",
+            "text": "### Disability Verification Form\n\n**Personal Information**\n\n- **First Name**: Tumur\n- **Last Name**: Batsukh\n- **Date of Birth**: 1994-09-25\n- **Email**: tumur123@steppessupport.mn\n- **Phone Number**: 9512-3897\n- **Date**: 2023-11-15\n\n**Disability Details**\n\n- **Type of Disability**: ______________________________________________\n- **Onset Date**: ______________________________________________\n- **Severity**: ______________________________________________\n\n**Address**\n\n- **Street Address**: Mongol Uul 14\n\n**Medical Verification**\n\n- **Physician's Name**: ______________________________________________\n- **Contact Information**: ______________________________________________\n- **Signature**: ______________________________________________\n\n**Functional Limitations**\n\n- ______________________________________________\n- ______________________________________________\n- ______________________________________________\n\n**Accommodations Requested**\n\n- ______________________________________________\n- ______________________________________________\n- ______________________________________________",
+            "missed": [],
             "false_positive": [
               [
-                226,
-                230,
-                "PERSON"
-              ],
-              [
-                1492,
-                1496,
-                "PERSON"
+                451,
+                456,
+                "ADDRESS"
               ]
             ]
           },
@@ -291,8 +175,8 @@
             "missed": [],
             "false_positive": [
               [
-                400,
-                405,
+                216,
+                221,
                 "PERSON"
               ],
               [
@@ -303,123 +187,13 @@
             ]
           },
           {
-            "id": "nemotron-test-1a7dce06326f405490cb3bb89c0cb5f1",
-            "text": "### Payment Schedule\n\n| Invoice Number | Due Date       | Amount Due | Payment Terms | Payment Status | Account Number  | Customer ID   | Credit/Debit Card Number    |\n|----------------|----------------|------------|---------------|----------------|-----------------|---------------|---------------------------|\n| 1001           | 11/15/2026     | $500.00    | Net 30        | Pending        | 1234-5678-9012-3456 | 1029384756   | 5427 8651 3702 3451       |",
-            "missed": [
-              [
-                431,
-                450,
-                "PAYMENT_CARD"
-              ]
-            ],
-            "false_positive": [
-              [
-                431,
-                435,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                435,
-                450,
-                "PAYMENT_CARD"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-c378458253054aa59f01305dbbf408fe",
-            "text": "Disability insurance terms often include a variety of definitions and examples to clarify the language used in policies. One common term is \"medical record number,\" which is a unique identifier assigned to an individual's medical records. For example, Matthew Henderson, a retired male, has the medical record number M-24-000297. This number is crucial for accessing his medical history and ensuring continuity of care. Another important term is \"biometric identifier,\" which refers to biological measurements or physical characteristics that can be used to identify individuals. In Matthew Henderson's case, his biometric identifier is H98574326154. This information is used to verify his identity in various healthcare and insurance systems. Additionally, the \"date of birth\" is a critical piece of information, with Matthew Henderson's being 1932-05-18. This date is used to determine eligibility for various benefits and services. The \"employment status\" of an individual is also relevant, as Matthew Henderson is retired. This status can affect the type and amount of disability benefits he may receive. For communication purposes, Matthew Henderson can be reached at his email, matthew@abilifun.org.",
-            "missed": [
-              [
-                583,
-                600,
-                "PERSON"
-              ]
-            ],
-            "false_positive": [
-              [
-                590,
-                600,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-221d2719bb8e44349150bb0d024462f8",
-            "text": "Dear Alex Hawkins,\n\nWe are writing to inform you that your life insurance policy, associated with customer id 3074198256, will be cancelled effective July 15, 2024. The reason for this cancellation is due to non-payment of premiums.\n\nAny refunds due will be processed and sent to the email address on file, a.h@thrivelifesolutions.co.uk. Please ensure that your contact information, including the phone number +44 115 786 2241, is up-to-date to avoid any delays.\n\nIf you have any questions or need further assistance, please do not hesitate to contact us.\n\nSincerely,\n\nThrive Life Solutions",
+            "id": "nemotron-test-32811ff66bb4497fb42366252c1faf01",
+            "text": "**Fitness and Nutrition Test**\n\n**Personal Information**\n\nFirst Name: Joon\n\nLast Name: Kim\n\nEmail: j.kim@fitcorekorea.com\n\nDate of Birth: 1984-07-05\n\n**Medical History**\n\nPlease list any current medical conditions or allergies:\n\n**Fitness Goals**\n\nWhat are your primary fitness goals?\n\n**Current Activity Level**\n\nOn average, how many minutes per week do you spend on physical activity?\n\n**Dietary Habits**\n\nWhat time do you usually have your first meal of the day?\n\nHow many servings of fruits and vegetables do you consume daily?\n\n**Body Measurements**\n\nPlease provide your current body measurements:\n\n**Assessment Questions**\n\n1. True or False: Regular exercise can help improve mood and reduce stress.\n\n2. Multiple Choice: Which of the following is a complete protein source?\n   a) Rice\n   b) Beans\n   c) Eggs\n   d) Spinach\n\n3. Short Answer: Describe your current hydration habits.",
             "missed": [],
             "false_positive": [
               [
-                569,
-                576,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-47af2a69678e421db1b339b6156fc6cc",
-            "text": "If you are applying for disability insurance, it is important to understand the eligibility requirements and application process. To be eligible for disability insurance, you must be a resident of the USA and specifically the state of NC. You will need to provide your date of birth, 2003-08-21, along with other personal information such as your first name, Eric, last name, Charles, email, echarles@gmail.com, and phone number, 919-562-0505. Additionally, you will need to provide your health plan beneficiary number, G192837549-M3. The application process involves submitting these details along with any required medical documentation. If you have any questions about the application process or your eligibility, you can contact the disability insurance office at the provided phone number, 919-562-0505.",
-            "missed": [],
-            "false_positive": [
-              [
-                375,
-                376,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-a6b21792995d455887a86936725dd3ff",
-            "text": "The campaign report for the **state** of Kampong Cham has been compiled and is available for review. The report, dated **15/08/2024**, outlines the activities and financial status of our campaign. For detailed information, please visit https://reports.elections.gov/candidate-campaign-report. The campaign manager, **Sok Chou**, can be reached at **sok@cambodiaelections.com** for any inquiries.  **Sok Chou** is a nursing assistant. We appreciate your support and encourage you to stay updated with our progress. The **fax number** +855 55 432 651 can also be used for official communications.  Please use the **password** guest123 for accessing the secure portal.",
-            "missed": [],
-            "false_positive": [
-              [
-                347,
-                349,
-                "EMAIL"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-6ebbe48090304a838b4df8a2ead29429",
-            "text": "**Healthcare Provider Information**\n\nProvider Name: Aman Healthcare Services\n\nAddress:\nHouse No. 45, Block 10, Gulberg\nLahore, Punjab\nPakistan\n\nNPI Number: Not Available\n\nCredit/Debit Card Number: 3743 938195 72094\n\nCVV Number: 595",
-            "missed": [
-              [
-                87,
-                142,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                87,
-                92,
-                "ADDRESS"
-              ],
-              [
-                92,
-                93,
-                "PERSON"
-              ],
-              [
-                93,
-                99,
-                "ADDRESS"
-              ],
-              [
-                100,
-                142,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-0bc7979795d342f19ac133bf63a96a49",
-            "text": "**Welcome to Your Vehicle Safety Pamphlet**\n\n**Emergency Procedures**\n\nIn case of an emergency, ensure your vehicle's license plate, M OB 1865, is clearly visible. If you need to access your vehicle's safety information, visit http://192.168.1.100:8080/safety-pamphlet/2024.pdf. This link provides comprehensive guidelines and diagrams to assist you.\n\n**Vehicle Safety Features**\n\nYour vehicle, identified by WAUJG1K46GK512345, is equipped with advanced safety features designed to protect you and your passengers. These features include airbags, anti-lock braking system (ABS), and electronic stability control (ESC).\n\n**Maintenance Tips**\n\nRegular maintenance is crucial for the safety and longevity of your vehicle. If you are a resident of Germany, specifically in the state of Bavaria, and in the city of Augsburg, ensure you follow the maintenance schedule outlined in your vehicle's manual. This will help keep your vehicle in optimal condition.\n\n**Seat Belt and Airbag Instructions**\n\nAlways wear your seat belt while driving. In the event of an accident, your airbags will deploy to provide additional protection. Ensure that all passengers are properly restrained to maximize safety.\n\n**Emergency Contact Information**\n\nIn case of an emergency, contact local authorities immediately. Your vehicle's safety information is readily available at http://192.168.1.100:8080/safety-pamphlet/2024.pdf. This resource provides step-by-step guidelines for handling various emergency situations.",
-            "missed": [],
-            "false_positive": [
-              [
-                1294,
-                1298,
+                390,
+                404,
                 "PERSON"
               ]
             ]
@@ -437,18 +211,6 @@
             ]
           },
           {
-            "id": "nemotron-test-1a0930172eec4c0c9a17f69f29210f63",
-            "text": "## Travel Safety Tips\n\n### Emergency Contact Information\n\nIn case of an emergency while traveling in the USA, it is crucial to have the following contact information readily available:\n\n- **Name**: Irais\n- **Email**: itaveras@icloud.com\n- **Phone Number**: 781-705-3567\n- **City**: Saugus\n- **Postcode**: 01906\n- **Coordinate**: Latitude: 42.3601, Longitude: -71.0589\n\n### Local Customs and Laws\n\n- **Religious Belief**:  Christian\n- Respect local customs and laws. Familiarize yourself with the local religious beliefs to avoid any unintentional offense.\n- Visit https://safetravels.com/tips?country=Italy&activity=hiking&season=summer for detailed information on local customs and laws.\n\n### Health and Medical Advice\n\n- Carry a basic first aid kit and any necessary medications.\n- Know the location of the nearest medical facilities and how to contact emergency services.\n- Ensure you have travel insurance that covers medical emergencies.\n\n### Transportation Safety Tips\n\n- Always wear a seatbelt when traveling by car.\n- Be cautious when using public transportation, especially in crowded areas.\n- Avoid traveling alone at night and stick to well-lit and populated areas.\n- Use reputable taxi services or ride-sharing apps for transportation.",
-            "missed": [
-              [
-                198,
-                203,
-                "PERSON"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
             "id": "nemotron-test-33e58719a954478f9aeb24400653107f",
             "text": "I, Nadine Musa, born on 1974-10-08, female, and identified by my medical record number LAC-00058243 and health plan beneficiary number WA-0005673423, hereby declare this Advance Directive.\n\nIn the event that I become incapacitated and unable to make decisions regarding my medical treatment, I hereby direct that my wishes be followed as outlined below. I understand that I have the right to make decisions about my medical treatment, and I wish to exercise that right by providing the following instructions.\n\nI, Nadine Musa, SSN 571-92-8165, do not wish to receive life-sustaining procedures if I am in a terminal condition with no reasonable expectation of recovery. This includes, but is not limited to, artificial respiration, artificial nutrition, and hydration.\n\nI also wish to donate my organs upon my death. I understand that this donation may be used to save or improve the lives of others.\n\nI direct that my physician and any other healthcare providers involved in my care follow these instructions to the extent permitted by law. I further direct that my physician and healthcare providers notify my family of these instructions.\n\nI understand that I have the right to revoke this Advance Directive at any time. I further understand that if I revoke this Advance Directive, my wishes as expressed in this document will no longer be followed.\n\nI have executed this Advance Directive on this day.\n\n__________________________         __________________________\nNadine Musa (Principal)            Date\n\n__________________________         __________________________\nWitness 1                               Date\n\n__________________________         __________________________\nWitness 2                               Date\n\nState of _______________________\nCounty of _______________________\n\nSubscribed, sworn to, and acknowledged before me this ______ day of _______, 20_____, by Nadine Musa, the person who executed the foregoing instrument, and who is personally known to me or who has produced [type of identification] as identification and who did take an oath.\n\n__________________________\nNotary Public",
             "missed": [
@@ -458,64 +220,28 @@
                 "PERSON"
               ]
             ],
-            "false_positive": []
+            "false_positive": [
+              [
+                1470,
+                1476,
+                "PERSON"
+              ],
+              [
+                1477,
+                1481,
+                "PERSON"
+              ]
+            ]
           },
           {
             "id": "nemotron-test-579831ca086541179f8b6ff98043deae",
             "text": "### Voter Education Materials\n\n**Election Date:** R04/11/2023\n\n**Voting Locations:**\n\n| Location Name | Address | Postcode |\n|---------------|---------|----------|\n| Polling Station | Via Cola di Rienzo, 145 | 74019 |\n\n**Eligibility Criteria:**\n- You must be a citizen of Italy.\n- You must be at least 18 years old on the election date R04/11/2023.\n- You must be registered to vote at your current address.\n\n**Step-by-Step Voting Instructions:**\n\n1. **Verify Your Eligibility:**\n   - Ensure you meet all the eligibility criteria listed above.\n   - If you have any questions, contact giovannarossi@elettoraleitaliana.it for assistance.\n\n2. **Locate Your Polling Station:**\n   - Your polling station is located at Via Cola di Rienzo, 145 in Bari.\n\n3. **Prepare for Voting Day:**\n   - Bring a valid form of identification.\n   - Note the election date R04/11/2023 and plan to arrive at the polling station during operating hours.",
-            "missed": [
-              [
-                184,
-                207,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                184,
-                202,
-                "ADDRESS"
-              ],
-              [
-                204,
-                207,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-aedcfc05960d4d659c86e79e46558da7",
-            "text": "### Bug Report\n\n**Bug ID:** IT-12345\n\n**Title:** Authentication Failure on Login\n\n**Description:** Users are experiencing authentication failures when attempting to log in with the email wesleyegomez@gmail.com. The issue seems to be related to the user's session cookie, which is user_session=zx7vb9w2kp; Path=/; HttpOnly; Secure; SameSite=Strict.\n\n**Steps to Reproduce:**\n1. Open the application and navigate to the login page.\n2. Enter the user name Wesley89 and the email wesleyegomez@gmail.com.\n3. Attempt to log in.\n\n**Environment:**\n- Operating System: Windows 10\n- Browser: Google Chrome (Version 95.0.4638.69)\n- MAC Address: 00:2E:15:4F:7A:1B\n\n**Severity:** High\n\n**Priority:** Critical\n\n**Assigned To:** IT Support Team\n\n**Status:** Open\n\n**Attachments:**\n- Screenshot of the error message\n- Log files from the server",
             "missed": [],
             "false_positive": [
               [
-                609,
-                613,
-                "IP_ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-995373c87656442b8e2b4655df3ad33d",
-            "text": "Jaeho Kim, with medical record number 00123654789, is currently prescribed the following medications:\n\n- Lisinopril 10mg, taken once daily by mouth for hypertension.\n- Metformin 500mg, taken twice daily by mouth for diabetes management.\n- Atorvastatin 20mg, taken once daily by mouth for hyperlipidemia.\n\nThe prescriber for these medications is Dr. Smith, who can be reached through the medical records department.",
-            "missed": [],
-            "false_positive": [
-              [
-                288,
-                302,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-2d8817fab00847cc9901cf7d86662335",
-            "text": "Mulia Motor is proud to present this comprehensive vehicle repair manual for the 2020 Toyota Corolla. This manual is designed to guide technicians and enthusiasts through the maintenance and repair processes of this popular vehicle. For those looking for additional resources, visit https://autozone.com/manuals?vehicle=2020-Toyota-Corolla&document_type=repair_manual. The manual covers a range of topics, including engine repair, electrical systems, and diagnostics, with detailed instructions and illustrations to ensure accurate and efficient repairs.\n\nBefore beginning any repair work, ensure that the vehicle identifier is 1FABP54K6J2123456. This identifier is crucial for verifying the correct model and specifications. For example, if you are working on a vehicle with the license plate B 2983 LKP in Banten, Indonesia, make sure to cross-reference all procedures with the correct vehicle identifier.\n\nThis manual is an essential tool for anyone looking to maintain or repair a 2020 Toyota Corolla. Whether you are a professional mechanic or a DIY enthusiast, the detailed instructions and diagrams will help you complete any repair task efficiently. Always refer to the vehicle identifier and other relevant details to ensure the correct procedures are followed.",
-            "missed": [],
-            "false_positive": [
-              [
-                996,
-                997,
-                "PERSON"
+                208,
+                209,
+                "ADDRESS"
               ]
             ]
           },
@@ -531,18 +257,8 @@
             ],
             "false_positive": [
               [
-                1172,
-                1179,
-                "PERSON"
-              ],
-              [
-                1274,
-                1281,
-                "PERSON"
-              ],
-              [
                 1812,
-                1839,
+                1835,
                 "ADDRESS"
               ],
               [
@@ -553,66 +269,39 @@
             ]
           },
           {
-            "id": "nemotron-test-284787895b32427fba3d17fe183e125a",
-            "text": "### Investment Risk Document\n\n**Company Name:** ApexCap Investments\n\n**Risk Identification:**\n- **Market Risk:** Fluctuations in market conditions can impact investment performance.\n- **Credit Risk:** Default by borrowers or issuers can lead to financial loss.\n- **Operational Risk:** Internal processes and external events can disrupt business operations.\n- **Liquidity Risk:** Inability to convert assets into cash without affecting the market price.\n- **Regulatory Risk:** Changes in laws and regulations can affect investment strategies.\n\n**Risk Assessment:**\n- **Market Risk:** High. Market volatility can significantly impact the value of investments. Refer to https://investopedia.com/investing/understanding-risk/ for more details.\n- **Credit Risk:** Medium. The risk is assessed based on the creditworthiness of borrowers and issuers.\n- **Operational Risk:** Medium. Internal controls and procedures are in place to mitigate operational risks.\n- **Liquidity Risk:** Low. The company maintains a diversified portfolio to ensure liquidity.\n- **Regulatory Risk:** High. Compliance with regulatory requirements is crucial for maintaining the company's operations.\n\n**Mitigation Strategies:**\n- **Market Risk:** Diversification of investments across various asset classes and regions.\n- **Credit Risk:** Thorough credit analysis and regular monitoring of borrowers' financial health.\n- **Operational Risk:** Implementation of robust internal controls and regular audits.\n- **Liquidity Risk:** Maintaining a liquidity reserve and ensuring a balanced investment portfolio.\n- **Regulatory Risk:** Continuous monitoring of regulatory changes and adherence to compliance requirements.\n\n**Monitoring Procedures:**\n- **Customer ID:** 3847216951. Regular reviews of customer accounts to identify and mitigate risks.\n- **SWIFT BIC:** QWERTUS91A. Monitoring of international transactions to ensure compliance with regulatory standards.\n- **Biometric Identifier:** BIO-7458296132. Ensuring secure access to investment accounts and data.\n- **Date:** 15-09-2024. Regular updates and reviews of risk management strategies to address evolving risks.",
-            "missed": [],
-            "false_positive": [
-              [
-                759,
-                765,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-3f44e92d99ba43f3b986c1c62f329dc0",
-            "text": "Welcome to our Travel Health Insurance Policy. This document outlines the details of your coverage, ensuring you are protected during your travels. Your health plan beneficiary number is M149-7T6-MR19. As a policyholder, Cameron McKenzie, born on 2003-06-05, you are covered for various medical emergencies that may occur during your journey.\n\nOur policy provides comprehensive coverage benefits, including emergency medical treatment, hospitalization, and evacuation services. In case of an emergency, you can contact our 24/7 emergency assistance service. Your email c.m@voyagerjourneys.com.au will be used for all communications regarding your policy and claims.\n\nShould you need to file a claim, please follow the claim procedures outlined below. You can reach our claims department at 02 8273 5749 for any inquiries or assistance. Please ensure that all claims are submitted within the specified timeframe to avoid delays in processing.\n\nPlease note that certain exclusions apply to this policy. These include pre-existing conditions, high-risk activities, and non-emergency treatments. It is important to review these exclusions carefully to understand the full extent of your coverage.\n\nFor residents of Australia, specifically in New South Wales, additional benefits and exclusions may apply. Please refer to the specific provisions for your state in the policy document.\n\nIn the event of an emergency, please have your policy documents ready, including your health plan beneficiary number M149-7T6-MR19. This will help our team assist you more efficiently. Remember to keep your contact details, including your email c.m@voyagerjourneys.com.au and phone number 02 8273 5749, up-to-date to ensure smooth communication.\n\nYour health and safety are our top priorities. Should you require any further information or assistance, please do not hesitate to contact us.",
-            "missed": [],
-            "false_positive": [
-              [
-                558,
-                562,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-e88a2feba88b41bb83b848af04eb61dd",
-            "text": "**Casualty and Photographic Evidence Report**\n\n**Incident Details:**\n- Incident Date: 15/07/2024\n- Location: Hughson, CA\n- Coordinates: 36.77826, -119.41793\n\n**Victim Details:**\n- First Name: Giselle\n- Last Name: Rodriguez\n- Religious Belief: Christian\n\n**Injury Description:**\n- Victim suffered multiple lacerations and contusions.\n\n**Photographic Evidence:**\n1. **Filename:** victim_frontal_view.jpg\n   - Description: Frontal view of the victim showing facial lacerations.\n   - Timestamp: 15/07/2024 10:30 AM\n   - URL: http://192.168.1.100:8080/evidence/photographic\n\n2. **Filename:** victim_profile_view.jpg\n   - Description: Profile view of the victim highlighting contusions.\n   - Timestamp: 15/07/2024 10:35 AM\n   - URL: http://192.168.1.100:8080/evidence/photographic\n\n3. **Filename:** incident_scene.jpg\n   - Description: Overall scene of the incident.\n   - Timestamp: 15/07/2024 10:40 AM\n   - URL: http://192.168.1.100:8080/evidence/photographic\n\n**Notes:**\n- Victim's sexuality: gay\n- Payment for medical services was made using the credit debit card number: 4916 3875 1245 9876.",
-            "missed": [],
-            "false_positive": [
-              [
-                969,
-                975,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-3b0fe4a8e5e34720b566bff3e1e2003d",
-            "text": "On 2023-09-15, observer Tu, a resident of Valley Village, CA, 91607 in Los Angeles County, was deployed to monitor the election process. Tu, who holds some college education, is a Protestant and has been a dedicated observer for several years. Tu arrived at the polling station and observed a steady voter turnout. There were a few procedural irregularities noted, but overall, the election process was assessed as smooth. Tu captured several photographs as anecdotal evidence.  Tu paid for a meal at a local diner using credit debit card 3045 913203 2112.",
+            "id": "nemotron-test-33d11c260cd8431782cd4072beb675ea",
+            "text": "The Social Security Card issued to Andrew Didbury bears the Social Security number 500-58-8860. This card is valid and can be used to verify the identity of Andrew Didbury. The cardholder's address is listed as 218 Feronia Avenue.",
             "missed": [
               [
-                244,
-                246,
+                35,
+                49,
                 "PERSON"
               ],
               [
-                423,
-                425,
+                157,
+                171,
                 "PERSON"
               ]
             ],
-            "false_positive": []
-          },
-          {
-            "id": "nemotron-test-80dcf90aa38845a299e5d140245ba148",
-            "text": "The Noise Pollution Report compiled by GreenSpark Environments was submitted on 09/15/2024. The primary site of investigation is located at coordinate (38.0477, -78.5091). The noise measurement data was collected at half past eleven. The study aimed to assess the environmental impact of noise pollution in the area, focusing on dBA levels, frequency spectra, and duration of noise events. The report details the methodology used, including the use of equipment with mac address CB:F5:4A:12:67:9E. The findings highlight the sources of noise and their compliance with regulatory standards. Mitigation strategies and recommendations are provided to address the identified noise pollution issues. For further details, refer to the comprehensive report available at https://epa.gov/air-quality/noise-pollution-report.",
-            "missed": [],
             "false_positive": [
               [
-                351,
-                358,
+                35,
+                41,
+                "PERSON"
+              ],
+              [
+                42,
+                49,
+                "PERSON"
+              ],
+              [
+                157,
+                163,
+                "PERSON"
+              ],
+              [
+                164,
+                171,
                 "PERSON"
               ]
             ]
@@ -630,170 +319,16 @@
             "false_positive": []
           },
           {
-            "id": "nemotron-test-49a4c7db00b445e2bc64e5ad688e79e8",
-            "text": "On January 15, 2024, Andino Insights conducted a comprehensive impact analysis to assess the strategic initiatives outlined in our consulting report. The analysis was led by yanina.perez, who meticulously reviewed the methodology and data analysis results. The executive summary, available at https://deloitte.com/insights/us/en/industry/consulting/impact-analysis.html, highlights the key findings and recommendations derived from the study. For further details, please contact yanina.perez via email at yanina.p@andinoinsights.com.ec.\n\nThe analysis was conducted at our office located at Av. 6 de Diciembre 2345. The data analysis results, key findings, and recommendations are detailed in the appendices, which include supporting data and references. The appendices also contain sensitive information, which is protected by the password K9$mP4zQ@2wX7.",
+            "id": "nemotron-test-ce22e2ee14fb4c1785bcb16f01bab10a",
+            "text": "---\n\n**Casualty and Settlement Agreement**\n\n**Date**: 20300715\n\n**Parties Involved:**\n- **Claimant**: Linn Andersson, born on date_of_birth 2000-11-25\n- **Contact Information**: email linn.andersson@skadesparks.se, phone_number 012 123 456, fax_number +46 152 12 34 56\n\n**Incident Details:**\n- **Vehicle Identifier**: SALX2K3F6G4103249\n- **Language**: Swedish\n\n**Liability Release:**\nThe claimant, Linn Andersson, hereby releases all parties involved from any further liability related to the incident involving vehicle identifier SALX2K3F6G4103249.\n\n**Compensation Amount:**\nThe total compensation amount agreed upon is to be paid to the claimant, Linn Andersson, via email linn.andersson@skadesparks.se.\n\n**Signatures:**\n- **Claimant**: Linn Andersson\n\n- **Date**: 20300715\n\n---\n\n**Note**: This agreement is subject to the laws and regulations of the jurisdiction in which the incident occurred. For any further communication or inquiries, please contact Linn Andersson via email linn.andersson@skadesparks.se or phone_number 012 123 456.",
             "missed": [
               [
-                590,
-                613,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                495,
-                496,
-                "EMAIL"
-              ],
-              [
-                590,
-                592,
-                "ADDRESS"
-              ],
-              [
-                593,
-                613,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-57edfa3034e241a9b8a7c141eee8c8e3",
-            "text": "Welcome to the Velocity Services User Guide. This document will walk you through the process of accessing and utilizing our services.\n\n**Accessing Your Account**\n\nTo get started, log in to your account using the following credentials:\n\nUser Name: Kimberly1995\n\nPassword: Elephant47!\n\nIf you encounter any issues, please contact our support team at stahlk@gmail.com or by phone at 662-443-9195.\n\n**API Integration**\n\nFor developers looking to integrate our services via API, use the following API key:\n\nApi Key: Zk7nPvQx9mW3TjL2K4bYtM1sVpEfH5rA\n\n**Customer Support**\n\nIf you need assistance, please refer to our detailed documentation available at https://servicenow.com/documentation/user-guide?version=latest&section=admin. For specific account-related issues, provide your Customer ID: 23USR02913 to our support team for faster resolution.",
-            "missed": [],
-            "false_positive": [
-              [
-                347,
-                348,
-                "EMAIL"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-333682672b9947369b1bf62452fd7a0a",
-            "text": "I recently traveled to Paris and had an amazing experience. I am Mihir, a south asian, and a Universalist. I used https://traveladvisor.com to plan my trip, and it was incredibly helpful. I stayed in a charming hotel that offered excellent service and comfort. One of the highlights of my trip was exploring the city's iconic landmarks and trying the local cuisine. The transportation system was efficient, making it easy to get around. I also had the opportunity to visit some beautiful parks and gardens.\n\nI highly recommend reaching out to 380-508-3403 for any travel-related inquiries. Additionally, you can contact mihirhaiderali@gmail.com for more details about my journey. The English language skills of the locals made communication smooth and enjoyable. Overall, it was a fantastic trip, and I would definitely recommend it to anyone looking for a memorable travel experience.",
-            "missed": [
-              [
-                543,
-                555,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                543,
-                547,
-                "PHONE"
-              ],
-              [
-                547,
-                555,
-                "US_SSN"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-e168665d42d54f35a1b1995ca317dd6b",
-            "text": "**Harper & Lane Marketing**\n\n**Support Team**\n\n**Contact Us:**\n\n**Email:** support@harperlane.com\n\n**Fax:** 352-645-6596\n\n**918 Westglen Ln 2902**\n\n**Dear Lisa Reeves,**\n\nWe hope this letter finds you well. This letter is to inform you that your SIM card has been locked due to multiple incorrect PIN entries. To unlock your SIM card, you will need to use the PUK code provided below.\n\n**Your PUK Code is: 12345678**\n\n**Instructions to Unlock Your SIM Card:**\n\n1. Turn off your mobile device.\n2. Remove the SIM card from your device.\n3. Insert the SIM card back into your device.\n4. Turn on your mobile device.\n5. Enter the PUK code when prompted.\n6. Create a new PIN code and confirm it.\n7. Your SIM card should now be unlocked and ready to use.\n\nIf you encounter any issues or need further assistance, please contact our support team at lisareeves97@gmail.com or visit our website for more information.\n\n**Support Hours:**\n\nMonday - Friday: 9:00 AM - 6:00 PM\nSaturday - Sunday: Closed\n\n**Disclaimer:**\n\nHarper & Lane Marketing is not responsible for any unauthorized use of your SIM card or any charges incurred due to the use of the PUK code. It is your responsibility to keep your PUK code secure and confidential.",
-            "missed": [
-              [
-                124,
-                144,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                124,
-                139,
-                "ADDRESS"
-              ],
-              [
-                140,
-                144,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-db4cb8bc8e5b412fb6a13f0311954c24",
-            "text": "**Video Title:** Unboxing and Setup of the Latest Gaming Console\n\n**Author Bio:**\nWelcome everyone! I'm Lorrell Tapp, your host for today's video. You can reach me at lorrellsheridan@gmail.com for any questions or feedback. I'm excited to share my experience with the newest gaming console on the market. Make sure to check out my other videos at https://youtube.com/user/PlayStation?document_type=Author+Video\n\n**Product Name:** NextGen Gaming Console\n\n**Demonstration Steps:**\n\n1. **Unboxing:** The unboxing process is straightforward. Inside the box, you'll find the console, a controller, power cable, and an HDMI cable. The console itself has a sleek design with a matte finish. The controller is ergonomic and feels comfortable in the hand.  I didn't have to call the fax number: 502-291-9669, to get any help.\n\n2. **Initial Setup:** To start the setup, connect the HDMI cable to the console and your TV. Plug in the power cable and turn on the console. The initial setup will guide you through connecting to the internet and creating your account. I was done by 18:35:42.\n\n3. **Connecting the Controller:** The controller pairs automatically via Bluetooth. If you have any issues, you can use the USB cable provided to connect it directly to the console.\n\n4. **Inserting the Credit Debit Card:** 4532 0115 7896 3457 into the console to purchase games and additional content.\n\n**Conclusion and FAQs:**\n\nQ: How long does the setup process take?\nA: The entire setup process, from unboxing to playing your first game, should take about 15-20 minutes.\n\nQ: What accessories are included with the console?\nA: The console comes with one controller, an HDMI cable, and a power cable. Additional controllers and accessories can be purchased separately.\n\nQ: How do I contact customer support?\nA: You can reach customer support through the official website or by sending an email to lorrellsheridan@gmail.com.\n\nThank you for watching! Don't forget to like, subscribe, and hit that notification bell for more tech reviews and unboxings. See you next time!",
-            "missed": [
-              [
-                104,
-                116,
+                739,
+                753,
                 "PERSON"
               ]
             ],
             "false_positive": []
-          },
-          {
-            "id": "nemotron-test-f7070d14e4eb422ea522478631022eaa",
-            "text": "**MomentumMark Brand Guidelines**\n\n**1. Brand Story**\n\nMomentumMark is a dynamic company dedicated to driving growth and innovation in the marketing industry. Our brand is built on the principles of momentum, progress, and forward-thinking strategies. For any inquiries or further information, please visit our website at https://branding.resources.com or contact us at rg2024@gmail.com.\n\n**2. Visual Identity**\n\n**2.1 Logo Usage**\n\nThe MomentumMark logo is the cornerstone of our visual identity. It must be used consistently across all marketing materials to maintain brand recognition. The logo should always be reproduced in its original form, without any alterations or additions. The logo can be downloaded from https://branding.resources.com.\n\n**2.2 Color Schemes**\n\nOur primary color scheme includes shades of blue and green, representing trust, stability, and growth. The exact color codes are as follows:\n- Primary Blue: #003366\n- Secondary Green: #339966\n\n**2.3 Typography Guidelines**\n\nThe official font for MomentumMark is Helvetica Neue, which should be used consistently across all communications. For any typographic queries, please contact rg2024@gmail.com.\n\n**3. Tone of Voice**\n\nOur tone of voice is professional yet approachable, reflecting our commitment to excellence and innovation. We communicate with clarity, confidence, and a focus on driving results. This tone should be maintained across all marketing materials, from emails to social media posts.\n\n**4. Application Examples**\n\n**4.1 Digital Marketing**\n\nAll digital marketing materials, including emails and social media posts, should adhere to the brand guidelines outlined above. The MomentumMark logo should be prominently displayed, and the color scheme should be consistent with our brand identity.\n\n**4.2 Print Materials**\n\nPrint materials, such as brochures and flyers, should also follow the brand guidelines. The logo, color scheme, and typography should be consistent with our digital marketing efforts. For print-specific queries, please contact rg2024@gmail.com.\n\n**5. Dos and Don'ts**\n\n**Do's:**\n\n- Use the official MomentumMark logo in all marketing materials.\n- Maintain consistency in color schemes and typography.\n- Ensure all communications reflect our professional yet approachable tone of voice.\n\n**Don'ts:**\n\n- Alter the logo in any way.\n- Use unauthorized color schemes or fonts.\n- Deviate from our established tone of voice.\n\n**Contact Information**\n\nFor any questions or further information, please visit our website at https://branding.resources.com or contact rg2024@gmail.com. You can also reach us via fax at 689-270-5426.",
-            "missed": [],
-            "false_positive": [
-              [
-                1036,
-                1050,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-7a0d619fe3154220b50188f58015eef1",
-            "text": "**Hartford Professional Services**\n\n**Quotation Number:** Q20260815\n\n**Date:** 15.08.2026\n\n**Recipient Details:**\nEmail: jaracena@example.com\nPhone: 813-732-4497\n\n**Services Offered:**\n\n| Service Description | Unit Price | Quantity | Total Price |\n|---------------------|------------|----------|-------------|\n| Consultation        | $200.00    | 10       | $2,000.00   |\n| Implementation      | $500.00    | 5        | $2,500.00   |\n| Training            | $300.00    | 8        | $2,400.00   |\n| **Subtotal**        |            |          | **$6,900.00**|\n| **Tax (7%)**        |            |          | **$483.00** |\n| **Total**           |            |          | **$7,383.00**|\n\n**Terms and Conditions:**\n\n- Payment Terms: Net 30 days from the date of invoice.\n- Cancellation Policy: Cancellation must be done 14 days prior to the service date.\n- All payments are to be made to the bank routing number: 281205438\n\n**Approval Signatures:**\n\n_________________________\nHartford Professional Services\n\n**Contact Information:**\n79 Cohen Drive, Tampa, Florida\n\n**Email:** jaracena@example.com\n**Phone:** 813-732-4497",
-            "missed": [
-              [
-                1029,
-                1059,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                1029,
-                1045,
-                "ADDRESS"
-              ],
-              [
-                1045,
-                1050,
-                "PERSON"
-              ],
-              [
-                1050,
-                1059,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "nemotron-test-2cbcc8d6cfeb4b12a7a1d93bc763c453",
-            "text": "### Customer Persona\n\n#### Demographic Information\n- **Name:** Dennis Martin\n- **Country:** USA\n- **State:** KS\n- **City:** Independence\n- **Email:** dennis.martin1952@gmail.com\n- **Occupation:** heating air conditioning or refrigeration mechanic installer\n\n#### Psychographics\n- **Education Level:** bachelor's\n- **Political View:** Republican\n\n#### Behaviors\n- Dennis Martin frequently engages with advertisements related to home improvement and energy-efficient solutions.\n- He is active on social media platforms, particularly those that cater to his professional interests.\n\n#### Goals\n- Dennis Martin aims to stay updated with the latest advancements in heating, air conditioning, and refrigeration technology.\n- He seeks reliable and efficient tools and equipment for his work.\n\n#### Challenges\n- Finding time to review advertisements and promotional materials due to his busy schedule.\n- Ensuring that the products and services he considers are of high quality and value.\n\n#### Preferred Communication Channels\n- Email: dennis.martin1952@gmail.com\n- Social media platforms focused on professional networking and industry updates.",
-            "missed": [
-              [
-                363,
-                376,
-                "PERSON"
-              ],
-              [
-                593,
-                606,
-                "PERSON"
-              ]
-            ],
-            "false_positive": [
-              [
-                369,
-                370,
-                "PERSON"
-              ],
-              [
-                599,
-                606,
-                "PERSON"
-              ]
-            ]
           },
           {
             "id": "nemotron-test-9a2f20e501804535acccde486e898361",
@@ -808,22 +343,461 @@
             "false_positive": [
               [
                 65,
+                77,
+                "ADDRESS"
+              ],
+              [
+                77,
                 88,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-728eeda059e647cdb97c9a3a9343950b",
+            "text": "### Ad Campaign Brief\n\n**Campaign Title:** Zhonghua Media Digital Expansion\n\n**Objectives:**\nThe primary objective is to increase brand awareness and drive digital engagement for Zhonghua Media in China.\n\n**Target Audience:**\nThe target audience includes digital natives aged 18-35, with a focus on individuals of Li ethnicity who are tech-savvy and actively use online platforms for entertainment and information.\n\n**Key Messaging:**\n- Innovative Content: Highlight the innovative and high-quality content offered by Zhonghua Media.\n- Digital Integration: Emphasize the seamless integration of digital platforms to enhance user experience.\n- Community Engagement: Promote community engagement through interactive features and user-generated content.\n\n**Competitive Landscape:**\nThe competitive landscape includes major media outlets such as [competitor names redacted], which also target the digital-savvy audience in China. Our unique selling point is our ability to deliver personalized content experiences through advanced analytics and user data insights.\n\n**Channels:**\n- Social Media Platforms: We will leverage platforms such as WeChat, Weibo, and TikTok to reach our target audience.\n- Digital Advertising: Utilize display ads, search engine marketing, and programmatic advertising to drive traffic to our website at http://advertisinghub.io.\n- Email Marketing: Engage users through targeted email campaigns sent to addresses like y.chen@zhonghuamedia.cn.\n\n**Budget:**\nThe total budget for this campaign is 5,000,000 RMB, with allocations as follows:\n- Digital Advertising: 2,500,000 RMB\n- Social Media Marketing: 1,500,000 RMB\n- Email Marketing: 500,000 RMB\n- Creative Development: 500,000 RMB\n\n**Timeline:**\n- Campaign Kickoff: 07/15/2028\n- Creative Development: 07/16/2028 - 07/22/2028\n- Initial Launch: 07/23/2028\n- Ongoing Engagement: 07/23/2028 - 12/31/2028\n\n**Success Metrics:**\n- Increase in website traffic by 30% within the first three months.\n- Engagement rates on social media platforms, measured by likes, shares, and comments.\n- Conversion rates from digital ads and email campaigns.\n- User retention and repeat visits to http://advertisinghub.io.\n- Positive feedback and user-generated content related to the campaign.\n\n**Creative Direction:**\nThe visual and creative direction will focus on modern, sleek designs that resonate with the target audience. The use of vibrant colors and dynamic graphics will be emphasized. The campaign will also include interactive elements to encourage user participation.\n\n**Technical Details:**\n- Payment Transactions: All payments will be processed through our designated SWIFT BIC code, ZXCNCHYK78B.\n- Data Tracking: User data will be tracked using analytics cookies such as _analytics=GA1.2.872345678.1693456789; Domain=.mywebsite.com; Expires=Mon, 15 Oct 2024 12:34:56 GMT to ensure accurate measurement of campaign performance.\n\n**Contact Information:**\nFor any inquiries, please contact the campaign manager at y.chen@zhonghuamedia.cn.",
+            "missed": [],
+            "false_positive": [
+              [
+                1145,
+                1150,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-6bd166c2e868431db43c15de71574935",
+            "text": "### Travel Safety Information for Bangladesh\n\n#### Destination Overview\nBangladesh, located in South Asia, is a country known for its rich cultural heritage and vibrant landscapes. The state of Barisal, with its city Bakerganj, offers a unique blend of natural beauty and historical sites. The coordinates for Bakerganj are 22.701234, 90.356789.\n\n#### Travel Advisories\nFor the latest travel advisories, please visit the URL http://192.168.1.1:8080/safety/travel-advisories. This resource provides up-to-date information on safety and security conditions in Bangladesh.\n\n#### Health and Medical Considerations\nTravelers should be aware of the health and medical considerations specific to Bangladesh. It is recommended to consult with a healthcare provider before traveling to ensure all necessary vaccinations and precautions are taken.\n\n#### Safety and Security Tips\n- Always keep emergency contact information handy.\n- The emergency contact phone number is 01757-232330.\n- Be cautious of local laws and customs, which may differ significantly from those in your home country.\n- The primary language spoken in Bangladesh is Bangla, so it may be helpful to learn a few basic phrases.\n\n#### Emergency Contact Information\nIn case of an emergency, contact the local authorities or the emergency services at 01757-232330. For additional support, you can reach out to hossain@journeybond.com.bd.\n\n#### Local Laws and Customs\nFamiliarize yourself with local laws and customs to ensure a smooth and safe visit. The postal code for Barisal is 9648.",
+            "missed": [],
+            "false_positive": [
+              [
+                101,
+                105,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-6b03d328fa2146efb58d6d2d4288f66c",
+            "text": "On 2023-09-15, Isla Hudson, a 45 year old expert, was called to analyze an incident. Her conclusions were sent via email to i.hudson@reactcasualty.co.uk at 2023-11-15T11:48:10. The user name of the expert who uploaded the evidence was isla.hudson. The incident involved a complex series of events that required detailed analysis. The expert's phone number, 020 8765 4321, was provided for any follow-up questions or clarifications. The expert's analysis was thorough, and her recommendations were clear and actionable.",
+            "missed": [
+              [
+                111,
+                120,
+                "EMAIL"
+              ]
+            ],
+            "false_positive": []
+          },
+          {
+            "id": "nemotron-test-793552aaa6f54f2ea3ed46431aa88b3a",
+            "text": "**Affidavit of No Unpaid Fees**\n\n**State of** Michigan\n\n**County of** Wayne\n\n**I, Marcy Mandarino, being first duly sworn on oath, depose and state:**\n\n1. **Affiant's Name:** Marcy Mandarino\n\n2. **Property Address:** 132 Thomas Ave, Lincoln Park, Michigan, USA, 48146\n\n3. **Lender Details:** [Lender's Name and Contact Information]\n\n4. **Declaration:**\n\n    I, Marcy Mandarino, hereby declare under penalty of perjury that as of 18:30, there are no unpaid fees or charges related to the mortgage on the property located at 132 Thomas Ave, Lincoln Park, Michigan, USA, 48146. I can be reached at marcylorrainemandarino34@yahoo.com for any further correspondence regarding this matter.\n\n    Dated this ______ day of ______, 20_____.\n\n    ___________________________\n    Marcy Mandarino\n\n    **Subscribed and sworn to before me this ______ day of ______, 20_____.**\n\n    ___________________________\n    Notary Public",
+            "missed": [],
+            "false_positive": [
+              [
+                70,
+                75,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-0393b1ef6d5942ac95b305b2bc323c7c",
+            "text": "| Player Name      | Position | Date of Birth | Contact Information       | Previous Teams | Performance Statistics |\n|------------------|----------|---------------|---------------------------|----------------|------------------------|\n| Samirkumar Ahmad | Coach    | 1974-01-19    | 983-453-5228, sahmad@icloud.com | Various        | Age 51                |",
+            "missed": [
+              [
+                238,
+                254,
+                "PERSON"
+              ]
+            ],
+            "false_positive": [
+              [
+                238,
+                248,
+                "PERSON"
+              ],
+              [
+                249,
+                254,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-9cd25657de5645779eb2419293bee81e",
+            "text": "### Product User Guide\n\n#### Introduction\nWelcome to the user guide for Product XYZ. This guide will help you understand the features, installation process, usage guidelines, and troubleshooting steps for Product XYZ. For further information, please refer to the document available at http://192.168.1.100:8080/user-guide/product-xyz.pdf.\n\n#### Features\n- User-friendly interface\n- Easy installation process\n- Comprehensive troubleshooting guide\n- Support for multiple languages, including Thai\n\n#### Installation Instructions\n1. Download the installation package from the provided URL.\n2. Follow the on-screen instructions to complete the installation process.\n3. Ensure that the installation is completed by 20230915 to avoid any compatibility issues.\n\n#### Usage Guidelines\n- Log in using your credentials. The default password is Michael1995.\n- Navigate through the interface using the provided menu options.\n- For any issues or support, contact SiamFresh Foods at p.naksuwan@siamfreshfoods.co.th.\n\n#### Troubleshooting\n- If you encounter any issues, refer to the troubleshooting section in the user guide.\n- For political view related issues, consult the support team at the provided email address.\n\n#### Contact Information\nFor further assistance, please contact SiamFresh Foods at p.naksuwan@siamfreshfoods.co.th.",
+            "missed": [],
+            "false_positive": [
+              [
+                1188,
+                1194,
+                "EMAIL"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-29d49b5878ef4f8c96b1b3a506f2c855",
+            "text": "Order ID, Borrower Name, Loan Amount, Property Address, Loan Type, Interest Rate, Application Date, Status, Notes\n\n12345, Elnaz Mohammadi, $300,000, Khorramshahr Avenue 145, Fixed Rate, 4.5%, 15/07/2026, Pending, The customer id is SFO-6518394. The borrower was born on date_of_birth: 1963-11-10. The borrower's email address is mohammadi@parsianhomeloans.ir.",
+            "missed": [
+              [
+                149,
+                172,
+                "ADDRESS"
+              ]
+            ],
+            "false_positive": [
+              [
+                149,
+                161,
+                "ADDRESS"
+              ],
+              [
+                162,
+                168,
+                "ADDRESS"
+              ],
+              [
+                169,
+                172,
+                "ADDRESS"
+              ],
+              [
+                179,
+                184,
                 "ADDRESS"
               ]
             ]
           },
           {
-            "id": "nemotron-test-df83c3e3e3034278838301dfaa447d4b",
-            "text": "```\n{\n  \"timestamp\": \"2023-06-01T21:17:23\",\n  \"user_id\": \"mariafernandez\",\n  \"action_type\": \"login\",\n  \"ip_address_v4\": \"200.15.70.23\",\n  \"ip_address_v6\": \"67a2:b9d0:3c4f:1e8a:65c1:3e7b:924a:d3f1\",\n  \"outcome\": \"success\"\n}\n```",
+            "id": "nemotron-test-13ce6c9131c54571ab712c7a8dfded11",
+            "text": "**Player Loan Agreement**\n\n**Player Information:**\n- **First Name:** Charles\n- **Last Name:** Finister\n\n**Loan Details:**\n- **Loan Period:** 08/15/2024 to 08/15/2025\n- **Loan Compensation:** $15,000 per month\n- **Loan Terms:** The player will be loaned to Apex Athletics in the USA state of Mississippi.\n- **Recall Conditions:** Apex Athletics may recall Charles Finister under certain performance conditions.\n- **Loan Period:** 08/15/2024\n- **Loan Compensation:** $15,000\n- **Loan Terms:** The player will be loaned to Apex Athletics in the USA state of Mississippi.\n- **Recall Conditions:** Apex Athletics may recall Charles Finister under certain performance conditions.\n- **Loan Period:** 08/15/2024\n- **Loan Compensation:** $15,000\n- **Loan Terms:** The player will be loaned to Apex Athletics in the USA state of Mississippi.\n- **Recall Conditions:** Apex Athletics may recall Charles Finister under certain performance conditions.",
+            "missed": [
+              [
+                355,
+                371,
+                "PERSON"
+              ],
+              [
+                619,
+                635,
+                "PERSON"
+              ],
+              [
+                883,
+                899,
+                "PERSON"
+              ]
+            ],
+            "false_positive": [
+              [
+                363,
+                371,
+                "PERSON"
+              ],
+              [
+                627,
+                635,
+                "PERSON"
+              ],
+              [
+                891,
+                899,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-53938ecf964c4194a0ba711a56ecbd0c",
+            "text": "### Fitness and Workout Recommendations\n\n**User Information**\n- **Username**: beatriz1985\n- **First Name**: Beatriz\n- **Email**: b.s@fortalfitness.pt\n- **Session Token**: user_session=zx7b9k2l5m; Path=/; HttpOnly; Secure; SameSite=Lax\n\n**Workout Plan Created On**: 2023-12-14T16:09:58\n\n**Warm-Up Exercises**\n1. Jumping Jacks - 3 sets of 15 reps\n2. Arm Circles - 2 sets of 20 reps\n3. Leg Swings - 2 sets of 15 reps per leg\n4. Hip Rotations - 2 sets of 20 reps per direction\n\n**Main Workouts**\n| Exercise         | Sets | Reps | Rest Time |\n|------------------|------|------|-----------|\n| Squats           | 4    | 12   | 60 seconds |\n| Bench Press      | 3    | 10   | 60 seconds |\n| Deadlifts        | 4    | 8    | 90 seconds |\n| Push-ups         | 3    | 15   | 60 seconds |\n| Pull-ups         | 3    | 10   | 60 seconds |\n\n**Cool-Down Routine**\n1. Stretching - 5 minutes\n2. Deep Breathing - 3 minutes\n3. Light Jogging - 2 minutes\n\n**Nutritional Guidelines**\n- **Pre-Workout**: A balanced meal with carbohydrates and proteins.\n- **Post-Workout**: A protein shake or a meal rich in proteins and healthy fats.\n- **Hydration**: Drink plenty of water before, during, and after the workout.\n- **Blood Type Considerations**: If you have blood type O+, ensure to consume a diet rich in lean proteins and vegetables to support your workout regimen.",
             "missed": [],
             "false_positive": [
               [
-                142,
-                149,
-                "IP_ADDRESS"
+                319,
+                324,
+                "PERSON"
               ]
             ]
+          },
+          {
+            "id": "nemotron-test-10812c29976c47b5b15243870cd8621b",
+            "text": "### Business Plan\n\n**Executive Summary**\n\nStrategic Insight Consulting aims to provide comprehensive consulting services tailored to meet the unique needs of businesses across Canada. Our mission is to deliver actionable insights and strategic solutions that drive growth and innovation. We are committed to maintaining a high standard of service, utilizing English as our primary language of communication.\n\n**Company Description**\n\nStrategic Insight Consulting is based at 350 Albert Street Suite 200, Calgary. Our team is dedicated to helping clients navigate complex business challenges and achieve their goals. We pride ourselves on our professionalism and our affiliation with Canadian Anglican values.\n\n**Market Analysis**\n\n**Target Market**\n\nOur primary target market includes small to medium-sized enterprises (SMEs) in Canada. These businesses often require strategic guidance to optimize their operations and achieve sustainable growth. Our services are designed to address the specific needs of this market segment.\n\n**Competition**\n\nThe consulting industry in Canada is highly competitive, with numerous firms offering a range of services. However, Strategic Insight Consulting differentiates itself through its personalized approach and deep understanding of local market dynamics. We believe that our unique value proposition will attract clients seeking tailored solutions.\n\n**Organization and Management Structure**\n\nOur organizational structure is designed to ensure efficiency and effectiveness. The management team includes experienced professionals who bring a wealth of knowledge and expertise to the table. Ethan G., who can be contacted at ethan@strategicinsight.ca, oversees the day-to-day operations and ensures that our services meet the highest standards.\n\n**Service Line Details**\n\n- Strategic Planning\n- Market Research\n- Operational Efficiency\n- Financial Analysis\n- Risk Management\n\n**Marketing and Sales Strategy**\n\nOur marketing and sales strategy focuses on building strong relationships with clients and leveraging digital platforms to reach a wider audience. We will utilize social media, content marketing, and email campaigns to promote our services and engage with potential clients. Our sales team will work closely with clients to understand their needs and provide customized solutions.\n\n**Financial Projections**\n\nThe following charts and tables outline our financial projections for the next five years. These projections are based on market research and our strategic plans. They include revenue streams, expense allocations, and profitability margins.\n\n**Revenue Projections**\n\n| Year | Revenue (CAD) |\n|------|----------------|\n| 1    | 500,000        |\n| 2    | 800,000        |\n| 3    | 1,200,000      |\n| 4    | 1,600,000      |\n| 5    | 2,000,000      |\n\n**Expense Projections**\n\n| Year | Expenses (CAD) |\n|------|----------------|\n| 1    | 300,000        |\n| 2    | 450,000        |\n| 3    | 600,000        |\n| 4    | 750,000        |\n| 5    | 900,000        |",
+            "missed": [
+              [
+                1630,
+                1638,
+                "PERSON"
+              ]
+            ],
+            "false_positive": [
+              [
+                1630,
+                1635,
+                "PERSON"
+              ],
+              [
+                1636,
+                1638,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-eb7c2866bb3d4339ad171c3ee74b659e",
+            "text": "**Voter Registration Form**\n\n**Personal Information**\n\nFull Name:\nKahurangi Tangata\n\nDate of Birth:\n1955-04-07\n\nAddress:\n2/48 Queen Street,\nNew Plymouth\n4410\nNew Zealand\n\n**Voting Preferences**\n\nPolitical View:\nLabour Party supporter\n\n**Attestation**\n\nI, Kahurangi Tangata, hereby attest that the information provided above is true and correct to the best of my knowledge. I am a retired individual and understand that providing false information is a violation of election laws. I have reviewed and understood the terms and conditions associated with voter registration.\n\nSignature:\n\nDate:",
+            "missed": [
+              [
+                121,
+                169,
+                "ADDRESS"
+              ]
+            ],
+            "false_positive": [
+              [
+                121,
+                144,
+                "ADDRESS"
+              ],
+              [
+                152,
+                157,
+                "ADDRESS"
+              ],
+              [
+                161,
+                162,
+                "ADDRESS"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-eb602b97844c4785a1cba726c768f533",
+            "text": "```\nTimestamp: 2023-07-10T16:42:15\nError Code: 404\nError Message: User account not found\nAffected User Account: customer id: 23USER00291\nUser Name: LukaKos_Shadow\nEmail: luka.kos@transacta.si\nIPv4 Address: 62.23.21.190\nIPv6 Address: 2001:0db8:85a3:0000:029a:0002:1e4a:1234\nAccount Number: 327-941-8563\nPassword: RustyCat@Moonlight\nTransaction ID: TXN123456789\nStack Trace:\n  at com.example.TransactionService.getUserAccount(TransactionService.java:45)\n  at com.example.WebController.handleRequest(WebController.java:30)\n  at java.lang.Thread.run(Thread.java:748)\n```",
+            "missed": [],
+            "false_positive": [
+              [
+                530,
+                534,
+                "EMAIL"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-4fcab6d49ad24a43bb9df7358a9f104e",
+            "text": "Discover the future of driving with the 5N1ZH4K2K8K123456. This sleek and powerful vehicle, proudly brought to you by VeloDrive, is designed to redefine your driving experience. With a license plate FHX-924, this model stands out with its cutting-edge features and unmatched performance. Explore more about this incredible vehicle at https://brochures.automobility.com. This vehicle is certified with the certificate license number ENG-CA-20240328. Drive into the future with VeloDrive today!",
+            "missed": [],
+            "false_positive": [
+              [
+                449,
+                454,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-c07958eb0f26466cbbb50642c02252f9",
+            "text": "| Survey ID | First Name | Gender | Date of Birth | Email | Country | City | Favorite Sport | Attendance Frequency | Preferred Viewing Method | Satisfaction Rating |\n|-----------|------------|--------|---------------|-----------------------|---------|------|----------------|----------------------|------------------------|-------------------|\n| 001       | Diego      | male   | 1993-10-26     | diego.paredes@purofuerza.ec | Ecuador | Cuenca | Soccer | Monthly | Television | 4.5/5 |\n| 002       | BIO-5724931680 | male   | 1993-10-26     | diego.paredes@purofuerza.ec | Ecuador | Cuenca | Basketball | Rarely | Stadium | 4/5 |",
+            "missed": [
+              [
+                526,
+                536,
+                "DATE_OF_BIRTH"
+              ]
+            ],
+            "false_positive": [
+              [
+                27,
+                33,
+                "PERSON"
+              ],
+              [
+                526,
+                534,
+                "DATE_OF_BIRTH"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-3333ce4b2b9240f880f074656c491183",
+            "text": "**Emergency Medical Supplies Distribution Plan**\n\n**Inventory List**\n\n| Item ID | Item Description | Quantity | Location |\n|---------|------------------|----------|----------|\n| E001    | Bandages         | 5000     | Warehouse A |\n| E002    | Antiseptic Wipes | 3000     | Warehouse B |\n| E003    | Gloves           | 10000    | Warehouse C |\n\n**Allocation Criteria**\n\nMedical supplies will be allocated based on the severity of the emergency, the number of affected individuals, and the availability of supplies. Priority will be given to critical care units and areas with the highest need.\n\n**Distribution Routes**\n\nThe distribution routes have been planned to ensure timely delivery to all designated locations. Routes will be updated in real-time based on the emergency protocols. The distribution report can be accessed at ftp://ems.supplies.gov/distribution/2024-Q1-report.pdf.\n\n**Responsible Personnel**\n\nAlexis M. is the lead coordinator for the distribution of emergency medical supplies. Contact can be made via email at alexis.m@seguridadyproteccionintegral.gob.mx or by phone at 449 122 1190.\n\n**Contact Information**\n\nFor any inquiries or emergencies, please contact the distribution center at 449 122 1190. Fax inquiries can be sent to +52 449 123-7890. For urgent matters, please email alexis.m@seguridadyproteccionintegral.gob.mx.\n\n**Emergency Protocols**\n\nIn case of an emergency, the distribution plan will be activated immediately. All personnel should be on standby and ready to deploy supplies as needed. The plan was last updated on 2023-05-28T11:10:25.",
+            "missed": [
+              [
+                914,
+                923,
+                "PERSON"
+              ]
+            ],
+            "false_positive": [
+              [
+                914,
+                920,
+                "PERSON"
+              ],
+              [
+                921,
+                923,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-cbc6852f2d80476c96b294d92597b07d",
+            "text": "**Interviewer:** Elisabeth, thank you for joining us today. Let's dive into your latest book on product innovation. Can you tell us a bit about your background and how it influenced your work?\n\n**Elisabeth:** Thank you for having me. I actually have an education level of less than ninth grade, but I've always been driven by curiosity and a passion for learning. I believe that everyone, regardless of their educational background, can contribute to innovation.\n\n**Interviewer:** That's inspiring. Your book mentions a significant breakthrough in product design. Can you share more about that?\n\n**Elisabeth:** Sure. One of the key insights came from a biometric identifier, BIO-7829345619, which we used to enhance user experience. This identifier helped us understand user interactions more deeply, leading to a more intuitive design.\n\n**Interviewer:** Fascinating. How did you ensure the security of such sensitive data?\n\n**Elisabeth:** Security was paramount. We used a credit debit card, 6221 1234 5678 9012, for secure transactions and implemented robust encryption methods to protect the biometric identifier.\n\n**Interviewer:** Your dedication is clear. Lastly, can you tell us about the timeline for this project? When did you start seeing significant results?\n\n**Elisabeth:** The project kicked off around 2023-05-10T04:39:16, and we started seeing significant results shortly after implementing the biometric identifier. It was a game-changer for our product development process.",
+            "missed": [],
+            "false_positive": [
+              [
+                1161,
+                1167,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-650554c8996f46c1ace4fce422bda7ba",
+            "text": "**Travel and Lodging Reservation**\n\n**Traveler Information:**\n- First Name: Ethan\n- Last Name: Lamoureux\n- Email: ethan.lamoureux@vistavoyage.ca\n- Age: 39\n\n**Reservation Dates:**\n- Check-in Date: 07/15/2026\n- Check-out Date: 07/22/2026\n\n**Accommodation Details:**\n- Hotel Name: Vista Voyage Inn\n- Room Type: Deluxe Suite\n\n**Confirmation Details:**\n- Confirmation Number: 123456789\n- Time of Confirmation: 19:23:45\n\n**Special Requests:**\n- Political View: Red Tory\n\n**Total Cost:**\n- $1500.00",
+            "missed": [],
+            "false_positive": [
+              [
+                284,
+                290,
+                "PERSON"
+              ],
+              [
+                291,
+                294,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-696f5c08fbb042f1a5ae0f0ea564d806",
+            "text": "### Mercury Stadium Layout\n\n**Stadium Name:** Mercury Stadium\n\n**Location Coordinate:** (38.8897, -98.5795)\n\n**Website:** https://mlsstadiums.com/stadium/mercury-stadium\n\n**Seating Sections:**\n- North Stand: 15,000 seats\n- South Stand: 12,000 seats\n- East Stand: 10,000 seats\n- West Stand: 13,000 seats\n\n**Concessions:**\n- North Concession: Located between sections 101 and 105.\n- South Concession: Located between sections 201 and 205.\n- East Concession: Located between sections 301 and 305.\n- West Concession: Located between sections 401 and 405.\n\n**Restrooms:**\n- North Restrooms: Located near sections 101 and 105.\n- South Restrooms: Located near sections 201 and 205.\n- East Restrooms: Located near sections 301 and 305.\n- West Restrooms: Located near sections 401 and 405.\n\n**Entrances and Exits:**\n- Main Entrance: Located at the North Stand.\n- Emergency Exit: Located at the South Stand.\n- Additional Entrances: Located at the East and West Stands.\n\n**Parking Areas:**\n- North Parking Lot: Capacity for 2,000 vehicles.\n- South Parking Lot: Capacity for 1,500 vehicles.\n- East Parking Lot: Capacity for 1,000 vehicles.\n- West Parking Lot: Capacity for 1,500 vehicles.\n\n**Amenities:**\n- VIP Lounge: Located at the North Stand.\n- Family Zone: Located at the South Stand.\n- Health Plan Beneficiary Number: 2F78-WE9-MK54, located at the East Stand.\n- Health Plan Beneficiary Number: 2F78-WE9-MK54, located at the West Stand.\n- County: Brown County, located at the South Stand.\n- Merchandise Store: Located at the North Stand.\n\n**Measurement and Capacity:**\n- Total Seating Capacity: 50,000 seats.\n- Field Dimensions: 120 yards by 75 yards.\n- Stadium Dimensions: 600 feet by 400 feet.\n\n**Blueprint and Diagram:**\n- A detailed, scaled blueprint or diagram with labeled sections for seating, concessions, restrooms, entrances, exits, parking areas, and amenities is available for review.",
+            "missed": [],
+            "false_positive": [
+              [
+                54,
+                61,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-dec937968cce4112b9e09ec45451be6e",
+            "text": "| Participant ID | Date of Birth | Gender | Blood Type | Height | Weight | Blood Pressure | Heart Rate | Laboratory Test Results |\n|----------------|---------------|--------|-----------|--------|--------|----------------|-----------|--------------------------|\n| 001            | 1960-08-06    | female | O+        | 5'6\"   | 140 lbs| 120/80         | 72 bpm   | Within normal range      |",
+            "missed": [
+              [
+                280,
+                290,
+                "DATE_OF_BIRTH"
+              ]
+            ],
+            "false_positive": [
+              [
+                280,
+                288,
+                "DATE_OF_BIRTH"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-6890a0788b21468fa3e1f2798e208a97",
+            "text": "Patient Name: Mr. Kim\n\nCare Coordination Plan\n\n**Patient Information**\n\nMr. Kim was born on 1987-07-27 and his medical record number is 1234-56-7890. His employment status is resigned. For any inquiries, please contact him via email at jong-chan@pymedsolutions.com or by phone at 02-325-8179.\n\n**Care Team**\n\nOur care team consists of specialized healthcare professionals dedicated to Mr. Kim's well-being. Each member plays a crucial role in ensuring comprehensive and coordinated care.\n\n**Health Goals**\n\nOur primary health goals for Mr. Kim include managing his chronic conditions, improving his overall quality of life, and preventing complications through regular monitoring and timely interventions.\n\n**Appointments**\n\nRegular follow-up appointments are scheduled to monitor Mr. Kim's health status and adjust the treatment plan as needed. These appointments are crucial for maintaining optimal health and addressing any emerging issues promptly.\n\n**Medications**\n\nMr. Kim is currently prescribed several medications to manage his health conditions. It is essential to adhere to the prescribed regimen and to inform the care team of any side effects or concerns.\n\n**Treatment Plan**\n\nThe treatment plan for Mr. Kim is designed to address his specific health needs and goals. It includes a combination of medication management, lifestyle modifications, and regular monitoring to ensure effective care.\n\n**Care Instructions**\n\nMr. Kim should follow the care instructions provided by the healthcare team to manage his health conditions effectively. This includes taking medications as prescribed, attending all scheduled appointments, and maintaining open communication with the care team.",
+            "missed": [],
+            "false_positive": [
+              [
+                536,
+                538,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-fd8211571f7f494e86502e5ae533c96d",
+            "text": "**AFFIDAVIT OF DEATH**\n\nSTATE OF _______________\nCOUNTY OF _______________\n\nI, [Affiant's Full Name], being first duly sworn on oath, depose and state as follows:\n\n1. I am the [relationship to the deceased] of the decedent, [Decedent's Full Name] Blasini, whose date of birth was 1968-12-05.\n\n2. I am familiar with the circumstances surrounding the death of the decedent and make this affidavit to establish the fact of death for purposes of settling the estate and the mortgage on the property located at 13 River Watch Dr.\n\n3. The decedent, [Decedent's Full Name] Blasini, died on [Date of Death].\n\n4. I affirm under penalty of perjury that the information provided in this affidavit is true and correct to the best of my knowledge.\n\n5. I understand that this affidavit may be relied upon by parties interested in the estate and the mortgage, including but not limited to mortgagees, title companies, and other financial institutions.\n\nSigned under oath this ______ day of ___________, 20______.\n\n__________________________\n[Affiant's Full Name]\n\nSTATE OF _______________\nCOUNTY OF _______________\n\nSubscribed, sworn to, and acknowledged before me this ______ day of ___________, 20______.\n\n__________________________\nNotary Public",
+            "missed": [],
+            "false_positive": [
+              [
+                79,
+                80,
+                "PERSON"
+              ],
+              [
+                592,
+                597,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-3b1b14ae373a4e3886491ffc2d3a9e78",
+            "text": "### Sports Injury Report\n\n**Athlete Information:**\n- **Name:** Natcha Chaiyasit\n- **Gender:** female\n- **Age:** 74\n\n**Injury Details:**\n- **Date of Injury:** 2023-09-15\n- **Time of Injury:** 14:05:33+02:00\n- **Type of Injury:** Sprain\n- **Body Part Affected:** Ankle\n- **Severity Level:** Moderate\n- **Treatment Provided:** R.I.C.E. method (Rest, Ice, Compression, Elevation), followed by physical therapy.\n- **Return-to-Play Prognosis:** 4-6 weeks, depending on the biometric identifier M59384217562 healing progress.",
+            "missed": [],
+            "false_positive": [
+              [
+                329,
+                332,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-bc3a35ed42554521893f15d4633fe0a0",
+            "text": "To register for our Access Control Systems, please provide the following information:\n\nFirst, enter your full name, which is Layla Al-Thani. Next, provide your email address, which is laylasentry@qatarentry.com. Choose a username, which is Layla1995, and create a strong password, which is Michael1995. For security purposes, please enter your phone number, which is 55496782. Additionally, you will need to set up a security question and answer to help recover your account if needed.\n\nPlease ensure that all information is accurate and complete. By proceeding with the registration, you agree to our terms and conditions.",
+            "missed": [
+              [
+                367,
+                375,
+                "PHONE"
+              ]
+            ],
+            "false_positive": []
+          },
+          {
+            "id": "nemotron-test-08d134ac273344c69e9250e14cfbc153",
+            "text": "| Student ID        | Name          | Date of Birth | Biometric Data | Exam Date | Time  | Check-in Status |\n|--------------------|---------------|---------------|----------------|-----------|-------|-----------------|\n| 4b232d8c-15c3-4c1a-a4a9-4e3d7269e3f2 | N/A          | 2007-06-22 | BIO-7459162830 | N/A    | N/A  | N/A             |",
+            "missed": [
+              [
+                275,
+                285,
+                "DATE_OF_BIRTH"
+              ]
+            ],
+            "false_positive": [
+              [
+                275,
+                280,
+                "DATE_OF_BIRTH"
+              ],
+              [
+                282,
+                283,
+                "DATE_OF_BIRTH"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-dc617293f7c140e89148d58c802f04a3",
+            "text": "**Youth Sports Program Information**\n\n**Program Name:** Junior Soccer Academy\n\n**Age Group:** 8-12\n\n**Schedule:**\n- Mondays and Wednesdays\n- 4:00 PM - 5:30 PM\n\n**Location:** Baku Sports Complex\n\n**Contact Information:**\n- **Phone Number:** +994 22 345-67-89\n- **Email:** gulnar85@azersport.az\n\n**Description of Activities:**\n- The Junior Soccer Academy is designed for children aged 8-12. The program focuses on developing fundamental soccer skills, teamwork, and sportsmanship.\n- Activities include drills, scrimmages, and friendly matches.\n- Our coaches emphasize fun and inclusive participation for all players, regardless of their skill level.\n- For more information, please contact us at the provided email address: gulnar85@azersport.az or phone number: +994 22 345-67-89.",
+            "missed": [],
+            "false_positive": [
+              [
+                56,
+                69,
+                "PERSON"
+              ]
+            ]
+          },
+          {
+            "id": "nemotron-test-33412c33e0b84558a3c9f95c8e8bbac9",
+            "text": "Notes on donor Lenore:\n\n- Date of Birth: 2007-01-22\n- Biometric Identifier: J49283716541\n\nConsent form signed by Lenore on file. Medical history notes indicate Lenore has no significant medical issues.",
+            "missed": [
+              [
+                15,
+                21,
+                "PERSON"
+              ]
+            ],
+            "false_positive": []
           }
         ]
       },
@@ -2680,50 +2654,50 @@
           "PHONE": {
             "gold": 129,
             "predicted": 129,
-            "tp": 125,
-            "fp": 4,
-            "fn": 4,
-            "boundary_errors": 4,
+            "tp": 129,
+            "fp": 0,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.9689922480620154,
-            "recall": 0.9689922480620154,
-            "f1": 0.9689922480620154
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
           },
           "ADDRESS": {
             "gold": 128,
-            "predicted": 129,
-            "tp": 127,
-            "fp": 2,
-            "fn": 1,
-            "boundary_errors": 2,
+            "predicted": 128,
+            "tp": 128,
+            "fp": 0,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.9844961240310077,
-            "recall": 0.9921875,
-            "f1": 0.9883268482490272
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
           },
           "DATE_OF_BIRTH": {
             "gold": 128,
-            "predicted": 130,
-            "tp": 126,
-            "fp": 4,
-            "fn": 2,
-            "boundary_errors": 4,
+            "predicted": 128,
+            "tp": 128,
+            "fp": 0,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.9692307692307692,
-            "recall": 0.984375,
-            "f1": 0.9767441860465116
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
           },
           "US_SSN": {
             "gold": 129,
-            "predicted": 118,
-            "tp": 118,
+            "predicted": 129,
+            "tp": 129,
             "fp": 0,
-            "fn": 11,
+            "fn": 0,
             "boundary_errors": 0,
-            "missed_no_overlap": 11,
+            "missed_no_overlap": 0,
             "precision": 1.0,
-            "recall": 0.9147286821705426,
-            "f1": 0.9554655870445344
+            "recall": 1.0,
+            "f1": 1.0
           },
           "PAYMENT_CARD": {
             "gold": 128,
@@ -2752,17 +2726,17 @@
         },
         "micro": {
           "gold": 1028,
-          "predicted": 1038,
-          "tp": 989,
-          "fp": 49,
-          "fn": 39,
-          "boundary_errors": 49,
-          "missed_no_overlap": 11,
-          "precision": 0.9527938342967245,
-          "recall": 0.9620622568093385,
-          "f1": 0.9574056147144241
+          "predicted": 1046,
+          "tp": 1007,
+          "fp": 39,
+          "fn": 21,
+          "boundary_errors": 39,
+          "missed_no_overlap": 0,
+          "precision": 0.9627151051625239,
+          "recall": 0.9795719844357976,
+          "f1": 0.9710703953712633
         },
-        "macro_f1": 0.9590171956317828,
+        "macro_f1": 0.9728260869565217,
         "negative_only_documents": 143,
         "negative_documents_with_false_positives": 0,
         "ignored_predictions": 0,
@@ -2779,7 +2753,7 @@
             ],
             "false_positive": [
               [
-                115,
+                120,
                 121,
                 "PERSON"
               ],
@@ -2789,18 +2763,6 @@
                 "PERSON"
               ]
             ]
-          },
-          {
-            "id": "generated-test-000053",
-            "text": "{\"fixture\":\"t000053-587475\",\"payload\":{\"us_social_security_number\":\"953000053\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
           },
           {
             "id": "generated-test-000072",
@@ -2837,6 +2799,11 @@
             ],
             "false_positive": [
               [
+                52,
+                57,
+                "PERSON"
+              ],
+              [
                 58,
                 63,
                 "PERSON"
@@ -2855,32 +2822,9 @@
             ],
             "false_positive": [
               [
-                66,
-                72,
-                "PERSON"
-              ],
-              [
-                72,
+                71,
                 77,
                 "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000138",
-            "text": "{\"fixture\":\"t000138-024957\",\"payload\":{\"phone_number\":\"202.555.0138 x58\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                55,
-                71,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                55,
-                69,
-                "PHONE"
               ]
             ]
           },
@@ -2896,67 +2840,9 @@
             ],
             "false_positive": [
               [
-                66,
-                72,
-                "PERSON"
-              ],
-              [
-                72,
-                77,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000148",
-            "text": "{\"fixture\":\"t000148-875567\",\"payload\":{\"date_of_birth\":\"February 14, 2003\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                56,
-                73,
-                "DATE_OF_BIRTH"
-              ]
-            ],
-            "false_positive": [
-              [
-                56,
-                68,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                69,
-                73,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000173",
-            "text": "{\"fixture\":\"t000173-004311\",\"payload\":{\"us_social_security_number\":\"953000173\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
-            "id": "generated-test-000178",
-            "text": "{\"fixture\":\"t000178-523058\",\"payload\":{\"phone_number\":\"202.555.0178 x98\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                55,
                 71,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                55,
-                69,
-                "PHONE"
+                77,
+                "PERSON"
               ]
             ]
           },
@@ -2972,7 +2858,7 @@
             ],
             "false_positive": [
               [
-                62,
+                67,
                 68,
                 "PERSON"
               ],
@@ -2982,42 +2868,6 @@
                 "PERSON"
               ]
             ]
-          },
-          {
-            "id": "generated-test-000213",
-            "text": "{\"fixture\":\"t000213-475980\",\"payload\":{\"us_social_security_number\":\"953000213\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
-            "id": "generated-test-000253",
-            "text": "{\"fixture\":\"t000253-881223\",\"payload\":{\"us_social_security_number\":\"953000253\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
-            "id": "generated-test-000293",
-            "text": "{\"fixture\":\"t000293-351856\",\"payload\":{\"us_social_security_number\":\"953000293\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
           },
           {
             "id": "generated-test-000328",
@@ -3030,6 +2880,11 @@
               ]
             ],
             "false_positive": [
+              [
+                52,
+                57,
+                "PERSON"
+              ],
               [
                 58,
                 63,
@@ -3049,7 +2904,7 @@
             ],
             "false_positive": [
               [
-                62,
+                67,
                 68,
                 "PERSON"
               ],
@@ -3059,18 +2914,6 @@
                 "PERSON"
               ]
             ]
-          },
-          {
-            "id": "generated-test-000373",
-            "text": "{\"fixture\":\"t000373-312923\",\"payload\":{\"us_social_security_number\":\"953000373\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
           },
           {
             "id": "generated-test-000376",
@@ -3107,12 +2950,7 @@
             ],
             "false_positive": [
               [
-                66,
-                72,
-                "PERSON"
-              ],
-              [
-                72,
+                71,
                 77,
                 "PERSON"
               ]
@@ -3140,30 +2978,6 @@
                 "PERSON"
               ]
             ]
-          },
-          {
-            "id": "generated-test-000453",
-            "text": "{\"fixture\":\"t000453-467286\",\"payload\":{\"us_social_security_number\":\"953000453\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
-            "id": "generated-test-000493",
-            "text": "{\"fixture\":\"t000493-660471\",\"payload\":{\"us_social_security_number\":\"953000493\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
           },
           {
             "id": "generated-test-000512",
@@ -3200,7 +3014,7 @@
             ],
             "false_positive": [
               [
-                62,
+                67,
                 68,
                 "PERSON"
               ],
@@ -3246,7 +3060,7 @@
             ],
             "false_positive": [
               [
-                113,
+                118,
                 119,
                 "PERSON"
               ],
@@ -3281,47 +3095,6 @@
             ]
           },
           {
-            "id": "generated-test-000618",
-            "text": "{\"fixture\":\"t000618-810392\",\"payload\":{\"phone_number\":\"+1 (202) 555-0118 x88\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                55,
-                76,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                55,
-                74,
-                "PHONE"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000619",
-            "text": "gateway ts=2026-03-14T08:00:00Z fixture=t000619-666542 STREET_ADDRESS=\"719 Benchmark Boulevard, Unit 80 | Trial, WA 00030\" status=synthetic request_id=887120",
-            "missed": [
-              [
-                71,
-                121,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                71,
-                105,
-                "ADDRESS"
-              ],
-              [
-                106,
-                121,
-                "ADDRESS"
-              ]
-            ]
-          },
-          {
             "id": "generated-test-000685",
             "text": "Benchmark note t000685-853986 records the member's US Social Security number: 945-00-0685. The linked full name is \u00d3scar N\u00fa\u00f1ez. The meeting date is 2026-04-18 in Seattle, and the amount is $48.20.",
             "missed": [
@@ -3333,7 +3106,7 @@
             ],
             "false_positive": [
               [
-                115,
+                120,
                 121,
                 "PERSON"
               ],
@@ -3355,6 +3128,11 @@
               ]
             ],
             "false_positive": [
+              [
+                52,
+                57,
+                "PERSON"
+              ],
               [
                 58,
                 63,
@@ -3386,53 +3164,6 @@
             ]
           },
           {
-            "id": "generated-test-000748",
-            "text": "{\"fixture\":\"t000748-745737\",\"payload\":{\"date_of_birth\":\"October 20, 2003\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                56,
-                72,
-                "DATE_OF_BIRTH"
-              ]
-            ],
-            "false_positive": [
-              [
-                56,
-                67,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                68,
-                72,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000773",
-            "text": "{\"fixture\":\"t000773-808666\",\"payload\":{\"us_social_security_number\":\"953000773\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
-            "id": "generated-test-000813",
-            "text": "{\"fixture\":\"t000813-732151\",\"payload\":{\"us_social_security_number\":\"953000813\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
             "id": "generated-test-000832",
             "text": "operator> For synthetic record t000832-429821, send your full name.\ntester> \u00d3scar N\u00fa\u00f1ez\nagent> The appointment is on May 6, 2027. Reference ID 773991 is not an SSN.",
             "missed": [
@@ -3456,18 +3187,6 @@
             ]
           },
           {
-            "id": "generated-test-000893",
-            "text": "{\"fixture\":\"t000893-891824\",\"payload\":{\"us_social_security_number\":\"953000893\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                68,
-                77,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": []
-          },
-          {
             "id": "generated-test-000976",
             "text": "TEST SUBMISSION t000976-068630\nfull name: \u00d3scar N\u00fa\u00f1ez\nOffice city: Portland\nCase ID: ZX-2048\nExpiration: 08/29\nSecurity code: 123",
             "missed": [
@@ -3487,24 +3206,6 @@
                 48,
                 53,
                 "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "generated-test-000978",
-            "text": "{\"fixture\":\"t000978-400332\",\"payload\":{\"phone_number\":\"202.555.0178 x88\"},\"city\":\"Austin\"}",
-            "missed": [
-              [
-                55,
-                71,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                55,
-                69,
-                "PHONE"
               ]
             ]
           }
@@ -4765,116 +4466,116 @@
         "categories": {
           "PERSON": {
             "gold": 5,
-            "predicted": 9,
+            "predicted": 7,
             "tp": 5,
-            "fp": 4,
+            "fp": 2,
             "fn": 0,
             "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.5555555555555556,
+            "precision": 0.7142857142857143,
             "recall": 1.0,
-            "f1": 0.7142857142857143
+            "f1": 0.8333333333333333
           },
           "EMAIL": {
             "gold": 4,
-            "predicted": 5,
-            "tp": 1,
-            "fp": 4,
-            "fn": 3,
-            "boundary_errors": 4,
-            "missed_no_overlap": 0,
-            "precision": 0.2,
-            "recall": 0.25,
-            "f1": 0.22222222222222224
+            "predicted": 3,
+            "tp": 2,
+            "fp": 1,
+            "fn": 2,
+            "boundary_errors": 1,
+            "missed_no_overlap": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285715
           },
           "PHONE": {
             "gold": 4,
-            "predicted": 7,
-            "tp": 2,
-            "fp": 5,
-            "fn": 2,
-            "boundary_errors": 2,
+            "predicted": 4,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.2857142857142857,
-            "recall": 0.5,
-            "f1": 0.36363636363636365
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
           },
           "ADDRESS": {
             "gold": 4,
             "predicted": 5,
-            "tp": 3,
-            "fp": 2,
-            "fn": 1,
-            "boundary_errors": 1,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.6,
-            "recall": 0.75,
-            "f1": 0.6666666666666665
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.888888888888889
           },
           "DATE_OF_BIRTH": {
             "gold": 4,
-            "predicted": 12,
-            "tp": 2,
-            "fp": 10,
-            "fn": 2,
-            "boundary_errors": 2,
+            "predicted": 6,
+            "tp": 3,
+            "fp": 3,
+            "fn": 1,
+            "boundary_errors": 0,
             "missed_no_overlap": 1,
-            "precision": 0.16666666666666666,
-            "recall": 0.5,
-            "f1": 0.25
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6
           },
           "US_SSN": {
             "gold": 4,
             "predicted": 4,
-            "tp": 3,
-            "fp": 1,
-            "fn": 1,
-            "boundary_errors": 1,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0,
+            "boundary_errors": 0,
             "missed_no_overlap": 0,
-            "precision": 0.75,
-            "recall": 0.75,
-            "f1": 0.75
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
           },
           "PAYMENT_CARD": {
             "gold": 4,
             "predicted": 3,
-            "tp": 0,
-            "fp": 3,
-            "fn": 4,
-            "boundary_errors": 3,
-            "missed_no_overlap": 0,
-            "precision": 0.0,
-            "recall": 0.0,
-            "f1": 0.0
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "boundary_errors": 0,
+            "missed_no_overlap": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
           },
           "IP_ADDRESS": {
             "gold": 6,
-            "predicted": 7,
-            "tp": 2,
+            "predicted": 8,
+            "tp": 3,
             "fp": 5,
-            "fn": 4,
-            "boundary_errors": 2,
-            "missed_no_overlap": 2,
-            "precision": 0.2857142857142857,
-            "recall": 0.3333333333333333,
-            "f1": 0.30769230769230765
+            "fn": 3,
+            "boundary_errors": 3,
+            "missed_no_overlap": 1,
+            "precision": 0.375,
+            "recall": 0.5,
+            "f1": 0.42857142857142855
           }
         },
         "micro": {
           "gold": 35,
-          "predicted": 52,
-          "tp": 18,
-          "fp": 34,
-          "fn": 17,
-          "boundary_errors": 15,
-          "missed_no_overlap": 3,
-          "precision": 0.34615384615384615,
-          "recall": 0.5142857142857142,
-          "f1": 0.41379310344827586
+          "predicted": 40,
+          "tp": 28,
+          "fp": 12,
+          "fn": 7,
+          "boundary_errors": 4,
+          "missed_no_overlap": 4,
+          "precision": 0.7,
+          "recall": 0.8,
+          "f1": 0.7466666666666666
         },
-        "macro_f1": 0.4093129093129093,
+        "macro_f1": 0.772420634920635,
         "negative_only_documents": 20,
-        "negative_documents_with_false_positives": 8,
+        "negative_documents_with_false_positives": 5,
         "ignored_predictions": 0,
         "errors": [
           {
@@ -4889,31 +4590,8 @@
             ],
             "false_positive": [
               [
-                38,
-                44,
-                "EMAIL"
-              ],
-              [
                 44,
                 61,
-                "EMAIL"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-005",
-            "text": "The public contact reads desk [at] example [dot] net.",
-            "missed": [
-              [
-                25,
-                52,
-                "EMAIL"
-              ]
-            ],
-            "false_positive": [
-              [
-                31,
-                52,
                 "EMAIL"
               ]
             ]
@@ -4928,72 +4606,7 @@
                 "EMAIL"
               ]
             ],
-            "false_positive": [
-              [
-                31,
-                39,
-                "EMAIL"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-009",
-            "text": "After the tone, dial 212-555-0197 x305 and wait.",
-            "missed": [
-              [
-                21,
-                38,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                21,
-                33,
-                "PHONE"
-              ],
-              [
-                34,
-                35,
-                "PHONE"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-011",
-            "text": "fax=415.555.0138; pages=12",
-            "missed": [
-              [
-                4,
-                16,
-                "PHONE"
-              ]
-            ],
-            "false_positive": [
-              [
-                11,
-                12,
-                "IP_ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-013",
-            "text": "Return envelope:\r\n92 Willow Road\r\nAustin, TX 78701\r\nNo signature required.",
-            "missed": [
-              [
-                18,
-                50,
-                "ADDRESS"
-              ]
-            ],
-            "false_positive": [
-              [
-                18,
-                52,
-                "ADDRESS"
-              ]
-            ]
+            "false_positive": []
           },
           {
             "id": "challenge-016",
@@ -5001,7 +4614,7 @@
             "missed": [],
             "false_positive": [
               [
-                74,
+                70,
                 80,
                 "DATE_OF_BIRTH"
               ]
@@ -5020,113 +4633,6 @@
             "false_positive": []
           },
           {
-            "id": "challenge-019",
-            "text": "The date 1993-02-08 is his date of birth, not the inspection date.",
-            "missed": [
-              [
-                9,
-                19,
-                "DATE_OF_BIRTH"
-              ]
-            ],
-            "false_positive": [
-              [
-                9,
-                13,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                17,
-                19,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-021",
-            "text": "ssn: 562-81-4309\nEmployee ID: 918204",
-            "missed": [
-              [
-                5,
-                16,
-                "US_SSN"
-              ]
-            ],
-            "false_positive": [
-              [
-                5,
-                8,
-                "US_SSN"
-              ],
-              [
-                8,
-                9,
-                "PHONE"
-              ],
-              [
-                11,
-                12,
-                "PHONE"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-024",
-            "text": "Charge the card 4111 1111 1111 1111; expiration 10/28, security code 123, total $42.75.",
-            "missed": [
-              [
-                16,
-                35,
-                "PAYMENT_CARD"
-              ]
-            ],
-            "false_positive": [
-              [
-                16,
-                20,
-                "PAYMENT_CARD"
-              ],
-              [
-                21,
-                30,
-                "PAYMENT_CARD"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-025",
-            "text": "Payment number: 5555-5555-5555-4444. Receipt 123456 is separate.",
-            "missed": [
-              [
-                16,
-                35,
-                "PAYMENT_CARD"
-              ]
-            ],
-            "false_positive": [
-              [
-                16,
-                20,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                25,
-                30,
-                "DATE_OF_BIRTH"
-              ],
-              [
-                30,
-                31,
-                "PAYMENT_CARD"
-              ],
-              [
-                31,
-                35,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
             "id": "challenge-026",
             "text": "The test card is 378282246310005, not the order ID.",
             "missed": [
@@ -5136,31 +4642,7 @@
                 "PAYMENT_CARD"
               ]
             ],
-            "false_positive": [
-              [
-                17,
-                32,
-                "PERSON"
-              ]
-            ]
-          },
-          {
-            "id": "challenge-027",
-            "text": "card_number=\"6011111111111117\", cvv=\"123\"",
-            "missed": [
-              [
-                13,
-                29,
-                "PAYMENT_CARD"
-              ]
-            ],
-            "false_positive": [
-              [
-                13,
-                29,
-                "PHONE"
-              ]
-            ]
+            "false_positive": []
           },
           {
             "id": "challenge-028",
@@ -5183,16 +4665,10 @@
           {
             "id": "challenge-030",
             "text": "The URL is https://[2001:db8:85a3::8a2e:370:7334]:8443/status.",
-            "missed": [
-              [
-                20,
-                48,
-                "IP_ADDRESS"
-              ]
-            ],
+            "missed": [],
             "false_positive": [
               [
-                20,
+                49,
                 54,
                 "IP_ADDRESS"
               ]
@@ -5213,7 +4689,18 @@
                 "IP_ADDRESS"
               ]
             ],
-            "false_positive": []
+            "false_positive": [
+              [
+                25,
+                27,
+                "IP_ADDRESS"
+              ],
+              [
+                29,
+                30,
+                "IP_ADDRESS"
+              ]
+            ]
           },
           {
             "id": "negative-000",
@@ -5222,8 +4709,25 @@
             "false_positive": [
               [
                 18,
+                22,
+                "DATE_OF_BIRTH"
+              ],
+              [
+                23,
                 28,
                 "DATE_OF_BIRTH"
+              ]
+            ]
+          },
+          {
+            "id": "negative-003",
+            "text": "Paris and Austin are cities, not full postal addresses.",
+            "missed": [],
+            "false_positive": [
+              [
+                10,
+                16,
+                "PERSON"
               ]
             ]
           },
@@ -5234,55 +4738,7 @@
             "false_positive": [
               [
                 19,
-                28,
-                "IP_ADDRESS"
-              ]
-            ]
-          },
-          {
-            "id": "negative-007",
-            "text": "Orders 4111, 1111, 1111, and 1111 shipped yesterday.",
-            "missed": [],
-            "false_positive": [
-              [
-                19,
-                23,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "negative-011",
-            "text": "The ticket code is AB-123-45-6789-Z, not a Social Security number.",
-            "missed": [],
-            "false_positive": [
-              [
-                28,
-                29,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "negative-012",
-            "text": "The library acquired a book in 1990 and sold it on 03/14/2026.",
-            "missed": [],
-            "false_positive": [
-              [
-                51,
-                61,
-                "DATE_OF_BIRTH"
-              ]
-            ]
-          },
-          {
-            "id": "negative-013",
-            "text": "Temperature: 20.1 C; ratio: 3:2; elapsed: 10:42.",
-            "missed": [],
-            "false_positive": [
-              [
-                44,
-                47,
+                25,
                 "IP_ADDRESS"
               ]
             ]
@@ -5293,17 +4749,7 @@
             "missed": [],
             "false_positive": [
               [
-                21,
-                28,
-                "PERSON"
-              ],
-              [
                 52,
-                58,
-                "PERSON"
-              ],
-              [
-                58,
                 64,
                 "ADDRESS"
               ]

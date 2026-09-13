@@ -6,8 +6,8 @@ The browser sends no input text or predictions to a server. It downloads the mod
 The demo uses a worker so GPU work and text preparation do not block the interface.
 
 **Warning:** Do not treat a prediction as guaranteed anonymization. The model can miss PII and can mark ordinary text.
-The delivered model scores 94.82% exact-entity F1 on the filtered public synthetic test subset.
-It scores only 41.38% on the small, agent-authored challenge set.
+The delivered model scores 97.76% exact-entity F1 on the filtered public synthetic test subset.
+It scores 74.67% on the small, agent-authored challenge set. The 90% unfamiliar-example target remains unmet.
 Use it for experiments and assisted review, not automatic release of sensitive text. Refer to [RESULTS.md](RESULTS.md) for the full results.
 
 ## Local use
@@ -104,8 +104,9 @@ The training report records the seed, initial parameter digest, data digests, ep
 Different PyTorch backends can produce different floating-point results. A fixed seed does not promise identical training across hardware.
 
 The default corpus contains 36,000 training documents and 3,000 validation documents.
-Validation macro exact-entity F1 selected the original checkpoint. The original run did not use the public test, generated test, or challenge sets for selection.
-The selected run drops 50% of token hash embeddings during training. This reduces word memorization without a change to inference or more parameters.
+Validation macro exact-entity F1 selects the checkpoint within each run. Research compares candidates on the frozen benchmark described below.
+The retained 96-channel model completed 72 epochs and selected epoch 53, with batch size 64 and seed 1729.
+Training replaces 50% of letter-token hashes with random hashes and applies 15% dropout to convolution branches. Neither operation runs during inference.
 
 [DATA.md](DATA.md) gives source attribution, the pinned revision, split rules, and masking policy.
 [DESIGN.md](DESIGN.md) defines the model, tokenizer, annotation contract, and numerical tolerances.
@@ -167,6 +168,12 @@ Failures in inference, artifact matching, input digests, or hardware WebGPU prod
 The challenge set now contributes to research selection. It is development evidence, not an independent final test.
 The public and generated test files remain outside this loop. Earlier published test results are not new blind evidence.
 No evaluation is human-reviewed. Source masking and the small challenge set limit the reliability claims.
+
+The completed capacity segment ran 20 scratch-training trials, with complete downloads up to 4,902,880 bytes.
+The retained model uses 96 channels and downloads 3,947,169 bytes with the complete demo.
+Its final measured warm p95 is 39.0 ms at 32,768 UTF-16 units, with 32.1 ms median startup.
+The final model passes the browser checks but still misses sensitive text and marks ordinary text.
+[RESULTS.md](RESULTS.md) contains the final scores and limitations. [All 20 trials](reports/capacity.json) and the [final benchmark](reports/benchmark.json) preserve the measurements.
 
 ## Engineering reference and data attribution
 
