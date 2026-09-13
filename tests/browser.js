@@ -21,16 +21,10 @@ export async function runBrowserChecks() {
       assert(JSON.stringify([...prepared.features]) === JSON.stringify(fixture.features), "Python/browser features differ");
       assert(JSON.stringify(prepared.ranges) === JSON.stringify(fixture.ranges), "Unicode UTF-16 ranges differ");
       if (!prepared.features.length) continue;
-      const actual = new Float32Array(fixture.logits.length);
-      for (let start = 0; start < prepared.ranges.length; start += 450) {
-        const end = Math.min(prepared.ranges.length, start + 450);
-        const left = Math.max(0, start - 31);
-        const right = Math.min(prepared.ranges.length, end + 31);
-        const output = await gpu.value.logits(prepared.features.subarray(left * 6, right * 6));
-        assert(output.ok, JSON.stringify(output));
-        assert(output.value.length === (right - left) * 17, "GPU output is incomplete");
-        actual.set(output.value.subarray((start - left) * 17, (end - left) * 17), start * 17);
-      }
+      const output = await gpu.value.logits(prepared.features);
+      assert(output.ok, JSON.stringify(output));
+      assert(output.value.length === fixture.logits.length, "GPU output is incomplete");
+      const actual = output.value;
       for (let i = 0; i < actual.length; i++) {
         const error = Math.abs(actual[i] - fixture.logits[i]);
         maxAbsoluteError = Math.max(maxAbsoluteError, error);
@@ -106,7 +100,6 @@ export async function runBrowserBenchmark({ repetitions = 30, coldRuns = 5 } = {
   const startup = [];
   const first = [];
   const example = "Contact Maya Chen at maya@example.com. DOB: 1991-04-03. IP: 10.0.0.1.\n";
-  let info;
   for (let i = 0; i < coldRuns; i++) {
     const start = performance.now();
     const result = await createDetector({ modelUrl: `./model.json?cold=${i}` });
@@ -116,7 +109,6 @@ export async function runBrowserBenchmark({ repetitions = 30, coldRuns = 5 } = {
     const prediction = await result.value.detect(example);
     if (!prediction.ok) throw new Error(prediction.error.message);
     first.push(performance.now() - inference);
-    info = result.value.info;
     result.value.dispose();
   }
   const loaded = await createDetector({ modelUrl: "./model.json" });
@@ -147,7 +139,7 @@ export async function runBrowserBenchmark({ repetitions = 30, coldRuns = 5 } = {
         codeUnitsPerSecondAtMedian: text.length / (milliseconds.median / 1000),
         jsHeapSampledMaxBytes: heapMax, allocatedGpuBytes: loaded.value.info.allocatedGpuBytes });
     }
-    return { userAgent: navigator.userAgent, runtime: info, repetitions, coldRuns,
+    return { userAgent: navigator.userAgent, runtime: loaded.value.info, repetitions, coldRuns,
       startupMilliseconds: distribution(startup), firstInferenceMilliseconds: distribution(first),
       coldCaveat: "Fresh detectors; unique manifest URLs. Browser HTTP and driver shader caches may remain warm. Fresh navigation measured separately.",
       jsHeap: performance.memory ? { used: performance.memory.usedJSHeapSize, total: performance.memory.totalJSHeapSize, limit: performance.memory.jsHeapSizeLimit } : null,

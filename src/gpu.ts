@@ -5,7 +5,10 @@ const UNIFORM = 64;
 const STORAGE = 128;
 const MAP_MODE_READ = 1;
 const COMPUTE = 4;
-const TOKEN_LIMIT = 512;
+const WINDOW_SIZE = 512;
+const CORE_SIZE = 450;
+const HALO_SIZE = 31;
+const DOCUMENT_TOKEN_LIMIT = 1_000_000;
 const FEATURE_COUNT = 6;
 const VOCAB_SIZE = 8_744;
 const CLASS_COUNT = 17;
@@ -63,18 +66,18 @@ export type RuntimeInfo = {
     readonly fallback: boolean;
   };
   readonly precision: "float32";
-  /** Bytes in model and reusable input, state, output, and readback buffers. */
+  /** Peak bytes in resident buffers plus the largest document readback allocated so far. */
   readonly allocatedGpuBytes: number;
 };
 
 /** Resident WebGPU model used by the document-level detector and parity tools. */
 export interface GpuRuntime {
-  /** Adapter, precision, and accounted resident GPU memory. */
+  /** Adapter, precision, and peak accounted GPU memory. */
   readonly info: RuntimeInfo;
 
   /**
-   * Run one window and return row-major `[token, class]` FP32 logits.
-   * Calls share fixed buffers and run one at a time in arrival order.
+   * Run a complete token sequence and return row-major `[token, class]` FP32 logits.
+   * Calls share fixed window buffers and run one at a time in arrival order.
    */
   logits(features: Uint32Array<ArrayBuffer>): Promise<Result<Float32Array<ArrayBuffer>>>;
 
@@ -151,11 +154,11 @@ export async function createGpuRuntime(
       return buffer;
     };
     const weightBuffer = makeBuffer("gpu-pii weights", manifest.byteLength, STORAGE | COPY_DST);
-    const featureBuffer = makeBuffer("gpu-pii features", TOKEN_LIMIT * FEATURE_COUNT * 4, STORAGE | COPY_DST);
-    const stateA = makeBuffer("gpu-pii state a", TOKEN_LIMIT * hiddenSize * 4, STORAGE);
-    const stateB = makeBuffer("gpu-pii state b", TOKEN_LIMIT * hiddenSize * 4, STORAGE);
-    const logitsBuffer = makeBuffer("gpu-pii logits", TOKEN_LIMIT * CLASS_COUNT * 4, STORAGE | COPY_SRC);
-    const readBuffer = makeBuffer("gpu-pii logits readback", TOKEN_LIMIT * CLASS_COUNT * 4, MAP_READ | COPY_DST);
+    const featureBuffer = makeBuffer("gpu-pii features", WINDOW_SIZE * FEATURE_COUNT * 4, STORAGE | COPY_DST);
+    const stateA = makeBuffer("gpu-pii state a", WINDOW_SIZE * hiddenSize * 4, STORAGE);
+    const stateB = makeBuffer("gpu-pii state b", WINDOW_SIZE * hiddenSize * 4, STORAGE);
+    const logitsBuffer = makeBuffer("gpu-pii logits", WINDOW_SIZE * CLASS_COUNT * 4, STORAGE | COPY_SRC);
+    const readBuffer = makeBuffer("gpu-pii logits readback", WINDOW_SIZE * CLASS_COUNT * 4, MAP_READ | COPY_DST);
     const paramsBuffer = makeBuffer("gpu-pii parameters", 16, UNIFORM | COPY_DST);
     device.queue.writeBuffer(weightBuffer, 0, weights.buffer, weights.byteOffset, weights.byteLength);
 
@@ -234,6 +237,20 @@ function runtime(
     void tail.then(destroy);
   });
 
+  const details = adapter.info;
+  const residentGpuBytes = buffers.reduce((total, buffer) => total + buffer.size, 0);
+  const info = {
+    adapter: {
+      vendor: details.vendor,
+      architecture: details.architecture,
+      device: details.device,
+      description: details.description,
+      fallback: details.isFallbackAdapter,
+    },
+    precision: "float32" as const,
+    allocatedGpuBytes: residentGpuBytes,
+  };
+
   const run = (features: Uint32Array<ArrayBuffer>): Promise<Result<Float32Array<ArrayBuffer>>> => {
     if (disposed) return Promise.resolve(fail("DETECTOR_DISPOSED", "The detector has been disposed"));
     if (lost !== null) return Promise.resolve({ ok: false, error: lost });
@@ -241,8 +258,8 @@ function runtime(
       return Promise.resolve(fail("INVALID_FEATURES", "Feature data must contain six IDs per token"));
     }
     const tokenCount = features.length / FEATURE_COUNT;
-    if (tokenCount > TOKEN_LIMIT) {
-      return Promise.resolve(fail("INPUT_TOO_LARGE", `A GPU window cannot exceed ${TOKEN_LIMIT} tokens`));
+    if (tokenCount > DOCUMENT_TOKEN_LIMIT) {
+      return Promise.resolve(fail("INPUT_TOO_LARGE", `GPU input cannot exceed ${DOCUMENT_TOKEN_LIMIT} tokens`));
     }
     for (const feature of features) {
       if (feature >= VOCAB_SIZE) {
@@ -264,22 +281,12 @@ function runtime(
       lossSignal,
       () => lost,
       hiddenSize,
+      (bytes) => {
+        info.allocatedGpuBytes = Math.max(info.allocatedGpuBytes, residentGpuBytes + bytes);
+      },
     ));
     tail = result.then(() => undefined, () => undefined);
     return result;
-  };
-
-  const details = adapter.info;
-  const info: RuntimeInfo = {
-    adapter: {
-      vendor: details.vendor,
-      architecture: details.architecture,
-      device: details.device,
-      description: details.description,
-      fallback: details.isFallbackAdapter,
-    },
-    precision: "float32",
-    allocatedGpuBytes: buffers.reduce((total, buffer) => total + buffer.size, 0),
   };
 
   return {
@@ -307,42 +314,89 @@ async function infer(
   lossSignal: Promise<DetectorError>,
   currentLoss: () => DetectorError | null,
   hiddenSize: number,
+  recordTransientReadback: (bytes: number) => void,
 ): Promise<Result<Float32Array<ArrayBuffer>>> {
   const priorLoss = currentLoss();
   if (priorLoss !== null) return { ok: false, error: priorLoss };
   if (tokenCount === 0) return { ok: true, value: new Float32Array() };
 
+  const byteLength = tokenCount * CLASS_COUNT * 4;
+  if (byteLength > device.limits.maxBufferSize) {
+    return fail(
+      "INPUT_TOO_LARGE",
+      `GPU output requires ${byteLength} bytes but this device allows ${device.limits.maxBufferSize}`,
+    );
+  }
+
   device.pushErrorScope("validation");
   device.pushErrorScope("out-of-memory");
   let scopesOpen = true;
+  let outputBuffer = readBuffer;
   try {
-    device.queue.writeBuffer(featureBuffer, 0, features.buffer, features.byteOffset, features.byteLength);
-    parameters[0] = tokenCount;
-    device.queue.writeBuffer(paramsBuffer, 0, parameters.buffer, parameters.byteOffset, parameters.byteLength);
-    const encoder = device.createCommandEncoder({ label: "gpu-pii inference" });
-    const pass = encoder.beginComputePass({ label: "gpu-pii inference" });
-    for (let index = 0; index < pipelines.length; index += 1) {
-      const pipeline = pipelines[index];
-      if (pipeline === undefined) throw new Error("WebGPU pipeline set is incomplete");
-      pass.setPipeline(pipeline);
-      pass.setBindGroup(0, bindGroup);
-      const items = index === pipelines.length - 1 ? tokenCount * CLASS_COUNT : tokenCount * hiddenSize;
-      pass.dispatchWorkgroups(Math.ceil(items / WORKGROUP_SIZE));
+    if (tokenCount > WINDOW_SIZE) {
+      outputBuffer = device.createBuffer({
+        label: "gpu-pii document logits readback",
+        size: byteLength,
+        usage: MAP_READ | COPY_DST,
+      });
+      recordTransientReadback(byteLength);
     }
-    pass.end();
 
-    const byteLength = tokenCount * CLASS_COUNT * 4;
-    encoder.copyBufferToBuffer(logitsBuffer, 0, readBuffer, 0, byteLength);
-    device.queue.submit([encoder.finish()]);
+    const submit = (coreStart: number, coreEnd: number, windowStart: number, windowEnd: number): void => {
+      const windowTokenCount = windowEnd - windowStart;
+      device.queue.writeBuffer(
+        featureBuffer,
+        0,
+        features.buffer,
+        features.byteOffset + windowStart * FEATURE_COUNT * 4,
+        windowTokenCount * FEATURE_COUNT * 4,
+      );
+      parameters[0] = windowTokenCount;
+      device.queue.writeBuffer(paramsBuffer, 0, parameters.buffer, parameters.byteOffset, parameters.byteLength);
+
+      const encoder = device.createCommandEncoder({ label: "gpu-pii inference" });
+      const pass = encoder.beginComputePass({ label: "gpu-pii inference" });
+      for (let index = 0; index < pipelines.length; index += 1) {
+        const pipeline = pipelines[index];
+        if (pipeline === undefined) throw new Error("WebGPU pipeline set is incomplete");
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        const items = index === pipelines.length - 1
+          ? windowTokenCount * CLASS_COUNT
+          : windowTokenCount * hiddenSize;
+        pass.dispatchWorkgroups(Math.ceil(items / WORKGROUP_SIZE));
+      }
+      pass.end();
+
+      const coreByteLength = (coreEnd - coreStart) * CLASS_COUNT * 4;
+      const sourceOffset = (coreStart - windowStart) * CLASS_COUNT * 4;
+      encoder.copyBufferToBuffer(logitsBuffer, sourceOffset, outputBuffer, coreStart * CLASS_COUNT * 4, coreByteLength);
+      device.queue.submit([encoder.finish()]);
+    };
+
+    if (tokenCount <= WINDOW_SIZE) {
+      submit(0, tokenCount, 0, tokenCount);
+    } else {
+      for (let coreStart = 0; coreStart < tokenCount; coreStart += CORE_SIZE) {
+        const coreEnd = Math.min(coreStart + CORE_SIZE, tokenCount);
+        submit(
+          coreStart,
+          coreEnd,
+          Math.max(0, coreStart - HALO_SIZE),
+          Math.min(tokenCount, coreEnd + HALO_SIZE),
+        );
+      }
+    }
+
     const outcome = await Promise.race([
-      readBuffer.mapAsync(MAP_MODE_READ, 0, byteLength).then(() => null),
+      outputBuffer.mapAsync(MAP_MODE_READ, 0, byteLength).then(() => null),
       lossSignal,
     ]);
     if (outcome !== null) return { ok: false, error: outcome };
 
     const result = new Float32Array(tokenCount * CLASS_COUNT);
-    result.set(new Float32Array(readBuffer.getMappedRange(0, byteLength)));
-    readBuffer.unmap();
+    result.set(new Float32Array(outputBuffer.getMappedRange(0, byteLength)));
+    outputBuffer.unmap();
 
     const gpuError = await popErrors(device);
     scopesOpen = false;
@@ -350,7 +404,7 @@ async function infer(
     const newLoss = currentLoss();
     return newLoss === null ? { ok: true, value: result } : { ok: false, error: newLoss };
   } catch (cause) {
-    if (readBuffer.mapState === "mapped") readBuffer.unmap();
+    if (outputBuffer.mapState === "mapped") outputBuffer.unmap();
     const gpuError = scopesOpen ? await popErrors(device).catch(() => null) : null;
     scopesOpen = false;
     const deviceLoss = currentLoss();
@@ -359,7 +413,8 @@ async function infer(
       ? fail("GPU_INFERENCE_FAILED", `WebGPU inference failed: ${message(cause)}`)
       : gpuFailure(gpuError);
   } finally {
-    if (readBuffer.mapState === "mapped") readBuffer.unmap();
+    if (outputBuffer.mapState === "mapped") outputBuffer.unmap();
+    if (outputBuffer !== readBuffer) outputBuffer.destroy();
     if (scopesOpen) await popErrors(device).catch(() => null);
   }
 }

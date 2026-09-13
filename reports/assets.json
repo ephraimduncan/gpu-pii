@@ -25,10 +25,10 @@
       "brotliBytes": 716
     },
     {
-      "path": "assets/index-DtosxvUZ.js",
+      "path": "assets/index-DWavyGOt.js",
       "bytes": 2750,
-      "gzipBytes": 1260,
-      "brotliBytes": 1076
+      "gzipBytes": 1258,
+      "brotliBytes": 1066
     },
     {
       "path": "assets/modulepreload-polyfill-B5Qt9EMX.js",
@@ -37,22 +37,22 @@
       "brotliBytes": 331
     },
     {
-      "path": "assets/worker-Dk9vx_1m.js",
-      "bytes": 18732,
-      "gzipBytes": 6672,
-      "brotliBytes": 5933
+      "path": "assets/worker-1Mnn7-he.js",
+      "bytes": 18979,
+      "gzipBytes": 6798,
+      "brotliBytes": 6068
     },
     {
       "path": "lib/gpu-pii.js",
-      "bytes": 22368,
-      "gzipBytes": 7023,
-      "brotliBytes": 6149
+      "bytes": 22881,
+      "gzipBytes": 7191,
+      "brotliBytes": 6320
     }
   ],
   "demoTotal": {
-    "bytes": 3947687,
-    "gzipBytes": 3645655,
-    "brotliBytes": 3606989
+    "bytes": 3947934,
+    "gzipBytes": 3645779,
+    "brotliBytes": 3607114
   },
   "compression": "gzip/Brotli are offline measurements. Actual transfers depend on server compression and caching. Verification pages and fixtures are not demo downloads."
 }

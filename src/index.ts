@@ -3,10 +3,7 @@ import type { PreparedText, Span } from "./features";
 import { createGpuRuntime } from "./gpu";
 import type { GpuRuntime, ModelManifest, Result, RuntimeInfo, TensorLayout } from "./gpu";
 
-const FEATURE_COUNT = 6;
 const CLASS_COUNT = 17;
-const CORE_SIZE = 450;
-const HALO_SIZE = 31;
 const MAX_INPUT_CODE_UNITS = 1_000_000;
 
 const MODEL_LABELS = [
@@ -48,12 +45,12 @@ export type CreateDetectorOptions = {
   readonly modelUrl: string;
 };
 
-/** Model adapter and resident allocation details. */
+/** Model adapter and peak allocation details. */
 export type DetectorInfo = RuntimeInfo;
 
 /** A loaded local PII detector backed only by WebGPU. */
 export interface Detector {
-  /** Adapter, precision, and accounted resident GPU memory. */
+  /** Adapter, precision, and peak accounted GPU memory. */
   readonly info: DetectorInfo;
 
   /**
@@ -114,31 +111,15 @@ function detector(gpu: GpuRuntime): Detector {
         const code = cause instanceof RangeError ? "INPUT_TOO_LARGE" : "TEXT_PREPARATION_FAILED";
         return fail(code, `Detector could not prepare the input: ${message(cause)}`);
       }
-      if (prepared.ranges.length === 0) {
-        const output = await gpu.logits(prepared.features);
-        return output.ok ? { ok: true, value: [] } : output;
-      }
 
-      let logits: Float32Array<ArrayBuffer>;
+      const output = await gpu.logits(prepared.features);
+      if (!output.ok) return output;
       try {
-        logits = new Float32Array(prepared.ranges.length * CLASS_COUNT);
+        return { ok: true, value: decode(prepared.ranges, viterbi(output.value)) };
       } catch (cause) {
-        return fail("INPUT_TOO_LARGE", `Detector could not allocate input logits: ${message(cause)}`);
+        const code = cause instanceof RangeError ? "INPUT_TOO_LARGE" : "TEXT_DECODING_FAILED";
+        return fail(code, `Detector could not decode the input: ${message(cause)}`);
       }
-
-      for (let coreStart = 0; coreStart < prepared.ranges.length; coreStart += CORE_SIZE) {
-        const coreEnd = Math.min(coreStart + CORE_SIZE, prepared.ranges.length);
-        const windowStart = Math.max(0, coreStart - HALO_SIZE);
-        const windowEnd = Math.min(prepared.ranges.length, coreEnd + HALO_SIZE);
-        const features = prepared.features.subarray(windowStart * FEATURE_COUNT, windowEnd * FEATURE_COUNT);
-        const output = await gpu.logits(features);
-        if (!output.ok) return output;
-
-        logits.set(output.value.subarray((coreStart - windowStart) * CLASS_COUNT,
-          (coreEnd - windowStart) * CLASS_COUNT), coreStart * CLASS_COUNT);
-      }
-
-      return { ok: true, value: decode(prepared.ranges, viterbi(logits)) };
     },
     dispose(): void {
       if (disposed) return;

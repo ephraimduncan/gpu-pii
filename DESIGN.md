@@ -43,6 +43,9 @@ The trained checkpoint and export keep the same precision.
 
 Windows have 512 tokens, with 31 context tokens on each side of each 450-token core.
 Each core contributes its predictions exactly once. Document ends receive zero padding at every layer.
+Window submissions share fixed input and state buffers. Each submission copies its core logits into a document readback buffer.
+The runtime maps that buffer once after all submissions, then releases it after it copies the output.
+Short documents reuse the fixed readback buffer. Reported GPU bytes include resident buffers plus the largest temporary document readback.
 Decoding occurs across all core outputs, not separately per window.
 The finite receptive field makes this tiling equivalent to whole-document evaluation, apart from floating-point rounding.
 A resource limit must return an explicit error, never a partial result.

@@ -61,9 +61,10 @@ The original string remains unchanged. Internal spaces, Unicode, punctuation, an
 
 A detector keeps its GPU pipelines, weights, and buffers resident. Reuse the detector across calls. Call `dispose()` when finished.
 Concurrent calls share a serialized GPU queue. Callers retain separate text and output state.
-`detector.info` reports the adapter, FP32 precision, and accounted GPU buffer bytes.
+`detector.info` reports the adapter, FP32 precision, and resident GPU buffer bytes plus the largest document readback allocated so far.
 
 The runtime processes every token in overlapping windows. It decodes spans across window boundaries.
+It submits all windows before it reads the complete document output from the GPU once.
 Viterbi decoding rejects invalid BIO transitions across the complete document. It adds no entity-specific rules or learned parameters.
 The explicit limit is 1,000,000 UTF-16 code units per call. Larger inputs return `INPUT_TOO_LARGE`, never partial results.
 
