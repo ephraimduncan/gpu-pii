@@ -10,13 +10,13 @@
       "path": "model.json",
       "bytes": 2036,
       "gzipBytes": 567,
-      "brotliBytes": 476
+      "brotliBytes": 478
     },
     {
       "path": "model.bin",
       "bytes": 3919172,
-      "gzipBytes": 3632415,
-      "brotliBytes": 3594771
+      "gzipBytes": 3631761,
+      "brotliBytes": 3593769
     },
     {
       "path": "assets/index-DBddFl6A.css",
@@ -51,8 +51,8 @@
   ],
   "demoTotal": {
     "bytes": 3947934,
-    "gzipBytes": 3643497,
-    "brotliBytes": 3604268
+    "gzipBytes": 3642843,
+    "brotliBytes": 3603268
   },
   "compression": "gzip/Brotli are offline measurements. Actual transfers depend on server compression and caching. Verification pages and fixtures are not demo downloads."
 }

@@ -140,10 +140,16 @@ Generated email addresses use reserved example domains. IP values use documentat
 Generated SSNs use invalid ranges. Generated card numbers use invalid checksums and cannot represent payable test credentials.
 
 Training adds 16,000 examples through `augment_training`, with separate values, contexts, and negative distractors.
+Synthetic names include straight and typographic apostrophes.
+Long contexts surround 12.5% of these examples with benign text.
+Each side contains 8 to 64 copies of one training distractor.
+The context generator seed is the synthetic seed plus three.
+
 Training also adds 12,000 public-context examples through `mix_training`, with entity values from training data only.
 The mixed examples keep their source families and ignored text. Annotation offsets move with the replacement values.
 The synthetic seed is the training seed plus one. The mixing seed is the training seed plus two.
 The training report records the document count and the SHA-256 of all added examples.
+
 The augmentation stays in memory. It does not change the frozen train, validation, test, or challenge files.
 
 ## Record format

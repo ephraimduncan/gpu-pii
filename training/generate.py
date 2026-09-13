@@ -94,6 +94,7 @@ def generate_split(split: str, count: int, seed: int | None = None) -> list[dict
 def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
     """Build independent training examples with varied context and distractors."""
     rng = random.Random(seed)
+    context_rng = random.Random(seed + 3)
     cues = {
         "PERSON": ("Name", "Attendee", "Patient", "Signed by", "Author", "Contact person", "Recipient"),
         "EMAIL": ("Email", "Mailbox", "Reply to", "Send mail to", "Contact", "E-mail", "To"),
@@ -110,8 +111,9 @@ def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
         value = _entity("train", label, index + 100_000, rng)
         if label == "PERSON":
             first = rng.choice(("Alina", "Benoît", "Celia", "Darius", "Elise", "Farid", "Greta", "Hugo", "Inès", "Jules"))
-            last = rng.choice(("Mercer", "Valdez", "Bernal", "Rossi", "Tanner", "Klein", "Navarro", "Leclerc"))
+            last = rng.choice(("Mercer", "Valdez", "Bernal", "Rossi", "Tanner", "Klein", "Navarro", "Leclerc", "O'Leary", "D'Amico"))
             value = first + rng.choice((" ", " Q. ", " de ", "-")) + last
+            value = value.replace("'", rng.choice(("'", "’", "ʼ")))
         elif label == "EMAIL":
             local = rng.choice(("help", "billing", "mail", "team", "office", "info", f"member{index}", f"case.{index}"))
             local += rng.choice(("", "+archive", "_desk", "-notes"))
@@ -177,6 +179,10 @@ def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
             parts = [distractor, rng.choice(("\n", " ", "\r\n", "\t"))] + parts
         else:
             parts += [rng.choice(("\n", " ", "\r\n", "\t")), distractor]
+        if context_rng.random() < 0.125:
+            prefix = (context_rng.choice(negatives) + "\n") * context_rng.randint(8, 64)
+            suffix = ("\n" + context_rng.choice(negatives)) * context_rng.randint(8, 64)
+            parts = [prefix] + parts + [suffix]
         text, spans = _render(parts)
         records.append({"id": f"augmented-train-{index:06d}", "source": "generated/train", "text": text,
                         "spans": spans, "ignore": [], "group": f"generated:train:augmented-{form}"})
