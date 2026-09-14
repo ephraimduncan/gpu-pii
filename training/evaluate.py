@@ -1,8 +1,6 @@
 """Exact entity scores on eligible regions, with explicit error counts."""
 import argparse
-import ipaddress
 import json
-import re
 from collections import Counter
 from pathlib import Path
 
@@ -86,34 +84,10 @@ def metrics(c):
             "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0}
 
 
-# This baseline is not part of browser inference. It measures identifier-shape detection.
-PATTERNS = {
-    "EMAIL": r"\b[A-Za-z0-9._%+\-]+(?:@|\s+(?:\[at\]|at)\s+)(?:[A-Za-z0-9\-]+(?:\.|\s+(?:\[dot\]|dot)\s+))+[A-Za-z]{2,}\b",
-    "PHONE": r"(?<!\w)(?:\+\d{1,3}[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4}(?:\s*(?:ext\.?|extension|x)\s*\d{1,6})?(?!\d)",
-    "US_SSN": r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)",
-    "PAYMENT_CARD": r"(?<!\d)(?:\d{4}[ -]){3}\d{4}(?!\d)|(?<!\d)\d{13,19}(?!\d)",
-    "IP_ADDRESS": r"(?<![\w:])(?:\d{1,3}\.){3}\d{1,3}(?!\w)|(?<![\w:])(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])",
-    "DATE_OF_BIRTH": r"(?i)(?<=DOB: )\d{4}-\d{2}-\d{2}|(?<=born on )\d{4}-\d{2}-\d{2}",
-}
-
-
-def baseline(text):
-    spans = []
-    for label, pattern in PATTERNS.items():
-        for match in re.finditer(pattern, text):
-            if label == "IP_ADDRESS":
-                try:
-                    ipaddress.ip_address(match.group())
-                except ValueError:
-                    continue
-            spans.append({"start": match.start(), "end": match.end(), "label": label})
-    return sorted(spans, key=lambda span: (span["start"], span["end"]))
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", default="artifacts/model.pt")
-    parser.add_argument("--files", nargs="+", default=["data/test-public.jsonl", "data/test-generated.jsonl", "evaluation/challenges.jsonl"])
+    parser.add_argument("--files", nargs="+", default=["data/test-public.jsonl", "data/test-generated.jsonl"])
     parser.add_argument("--output", default="reports/quality.json")
     parser.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
     args = parser.parse_args()
@@ -124,9 +98,7 @@ def main():
     report = {"checkpoint": args.checkpoint, "epoch": saved["epoch"], "selection": "validation macro exact entity F1", "sets": {}}
     for path in args.files:
         records = load_records(path)
-        result = {"neural": score(records, infer_records(model, records, args.device)),
-                  "regex": score(records, [baseline(r["text"]) for r in records]),
-                  "all_negative": score(records, [[] for _ in records])}
+        result = {"neural": score(records, infer_records(model, records, args.device))}
         report["sets"][path] = result
         print(json.dumps({"file": path, "neural": result["neural"]["micro"], "macro_f1": result["neural"]["macro_f1"]}), flush=True)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

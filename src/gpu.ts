@@ -70,7 +70,7 @@ export type RuntimeInfo = {
   readonly allocatedGpuBytes: number;
 };
 
-/** Resident WebGPU model used by the document-level detector and parity tools. */
+/** Resident WebGPU model used by the document-level detector. */
 export interface GpuRuntime {
   /** Adapter, precision, and peak accounted GPU memory. */
   readonly info: RuntimeInfo;

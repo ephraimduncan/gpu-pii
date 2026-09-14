@@ -9,8 +9,7 @@
       "DOM.Iterable"
     ],
     "types": [
-      "@webgpu/types",
-      "bun"
+      "@webgpu/types"
     ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -23,7 +22,6 @@
   "include": [
     "src",
     "demo",
-    "tests",
     "vite*.ts"
   ]
 }

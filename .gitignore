@@ -5,5 +5,7 @@ __pycache__/
 *.pyc
 dist/
 runs/
+artifacts/
+reports/
 .env*
 .DS_Store

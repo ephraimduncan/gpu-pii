@@ -2,5 +2,5 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "./",
-  build: { target: "es2022", rollupOptions: { input: ["index.html", "browser.html"] } },
+  build: { target: "es2022" },
 });
