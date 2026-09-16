@@ -1,88 +1,156 @@
 import "./style.css";
+import { LABELS } from "../src/features";
+import { examples } from "./examples";
+import { mountBenchmarks } from "./benchmarks";
 import type { Reply } from "./worker";
 
 const input = document.querySelector("textarea");
-const detect = document.querySelector<HTMLButtonElement>("#detect");
-const sample = document.querySelector<HTMLButtonElement>("#sample");
-const status = document.querySelector("#status");
-const error = document.querySelector("#error");
-const result = document.querySelector("#result");
-const spans = document.querySelector("#spans");
-const runtime = document.querySelector("#runtime");
-if (!input || !detect || !sample || !status || !error || !result || !spans || !runtime) throw new Error("Missing demo elements");
+const highlight = document.querySelector<HTMLPreElement>("#highlight");
+const files = document.querySelector<HTMLElement>("#files");
+const name = document.querySelector<HTMLElement>("#doc-name");
+const meta = document.querySelector<HTMLElement>("#doc-meta");
+const note = document.querySelector<HTMLElement>("#doc-note");
+const timing = document.querySelector<HTMLElement>("#doc-timing");
+const categories = document.querySelector<HTMLElement>("#categories");
+const spans = document.querySelector<HTMLElement>("#spans");
+const error = document.querySelector<HTMLElement>("#error");
+const table = document.querySelector("table");
+const scoreNotes = document.querySelector<HTMLElement>("#score-notes");
+const charts = document.querySelector<HTMLElement>("#charts");
+if (!input || !highlight || !files || !name || !meta || !note || !timing || !categories || !spans || !error || !table || !scoreNotes || !charts) throw new Error("Missing demo elements");
+
+void mountBenchmarks(table, scoreNotes, charts);
+
+const counters = LABELS.map((label) => {
+  const item = document.createElement("li");
+  item.dataset.count = "0";
+  const text = document.createElement("span");
+  text.textContent = label.replaceAll("_", " ").toLowerCase();
+  const count = document.createElement("b");
+  count.textContent = "0";
+  item.append(text, count);
+  categories.append(item);
+  return { label, item, count };
+});
+const emptySpans = (text: string): void => {
+  const item = document.createElement("li");
+  item.textContent = text;
+  spans.replaceChildren(item);
+};
+emptySpans("Loading the model…");
 
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 let revision = 0;
-let busy = true;
+let ready = false;
+let busy = false;
 worker.postMessage({ kind: "load", url: new URL("./model.json", location.href).href });
 
 worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-  busy = false;
-  detect.disabled = false;
   if (data.kind === "error") {
+    busy = false;
     error.textContent = data.message;
-    status.textContent = "Inference did not complete. There are no valid results.";
-    result.replaceChildren();
-    spans.replaceChildren();
+    meta.textContent = "unavailable";
+    emptySpans("Inference unavailable.");
     return;
   }
   if (data.kind === "ready") {
-    runtime.textContent = "WebGPU · FP32 · on device";
-    status.textContent = "Model ready. Enter text or load the example.";
+    ready = true;
+    meta.textContent = "model ready";
+    detect();
     return;
   }
+  busy = false;
   if (data.id !== revision) {
-    status.textContent = "Text changed. Select Detect PII for new results.";
+    detect();
     return;
   }
-  result.replaceChildren();
+  highlight.replaceChildren();
   spans.replaceChildren();
   let cursor = 0;
   for (const span of data.spans) {
-    result.append(document.createTextNode(data.text.slice(cursor, span.start)));
+    const value = data.text.slice(span.start, span.end);
+    const label = span.label.replaceAll("_", " ").toLowerCase();
+    highlight.append(data.text.slice(cursor, span.start));
     const mark = document.createElement("mark");
-    mark.textContent = data.text.slice(span.start, span.end);
-    mark.title = span.label;
-    result.append(mark);
-    const item = document.createElement("li");
-    const category = document.createElement("strong");
-    category.textContent = span.label.replaceAll("_", " ");
-    const value = document.createElement("bdi");
-    value.textContent = data.text.slice(span.start, span.end);
-    item.append(category, document.createTextNode(" · "), value, document.createTextNode(` [${span.start}, ${span.end})`));
-    spans.append(item);
+    mark.className = "pii";
+    mark.title = label;
+    mark.textContent = value;
+    highlight.append(mark);
     cursor = span.end;
+
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    const category = document.createElement("span");
+    category.textContent = label;
+    const content = document.createElement("span");
+    content.textContent = value;
+    const offsets = document.createElement("span");
+    offsets.textContent = `${span.start}–${span.end}`;
+    button.append(category, content, offsets);
+    button.onclick = () => {
+      input.focus();
+      input.setSelectionRange(span.start, span.end);
+    };
+    item.append(button);
+    spans.append(item);
   }
-  result.append(document.createTextNode(data.text.slice(cursor)));
+  highlight.append(`${data.text.slice(cursor)}\n`);
+  for (const counter of counters) {
+    const count = data.spans.filter((span) => span.label === counter.label).length;
+    counter.item.dataset.count = String(count);
+    counter.count.textContent = String(count);
+  }
   const count = data.spans.length;
-  status.textContent = count ? `${count} ${count === 1 ? "span" : "spans"} detected in ${data.milliseconds.toFixed(1)} ms.` : "No PII detected. The model can miss sensitive information.";
+  if (count === 0) emptySpans("No entities found. The model can miss sensitive text.");
+  meta.textContent = count === 0 ? "no entities" : `${count} ${count === 1 ? "entity" : "entities"}`;
+  timing.textContent = `${data.milliseconds.toFixed(1)} ms on device`;
 };
 worker.onerror = () => {
-  busy = false;
-  detect.disabled = true;
+  ready = false;
   error.textContent = "The inference worker stopped. Reload the page to try again.";
-  status.textContent = "Inference unavailable. There are no valid results.";
-  result.replaceChildren();
-  spans.replaceChildren();
+  meta.textContent = "unavailable";
 };
-detect.onclick = () => {
-  if (busy) return;
+
+const detect = (): void => {
+  if (!ready || busy) return;
   busy = true;
-  detect.disabled = true;
-  error.textContent = "";
-  status.textContent = "The model is inspecting the text…";
-  result.replaceChildren();
-  spans.replaceChildren();
-  worker.postMessage({ kind: "detect", id: ++revision, text: input.value });
+  worker.postMessage({ kind: "detect", id: revision, text: input.value });
 };
+
+const refresh = (): void => {
+  revision += 1;
+  highlight.textContent = `${input.value}\n`;
+  detect();
+};
+
 input.oninput = () => {
-  revision++;
-  result.textContent = "Text changed. Select Detect PII for new results.";
-  spans.replaceChildren();
+  for (const button of files.querySelectorAll("button")) button.setAttribute("aria-pressed", "false");
+  name.textContent = "your-text.txt";
+  note.textContent = "Edited in this browser. The text is not sent or saved.";
+  refresh();
 };
-sample.onclick = () => {
-  input.value = "Please contact Maya Chen at maya.chen@example.com or +1 (415) 555-0134 ext. 82.\nDate of birth: 1991-04-03.\nMail to 42 Maple Street, Apt 3, Boston, MA 02110.\nSSN: 123-45-6789. Card: 4111 1111 1111 1111.\nClient IP: 2001:db8::1.\nThe meeting is on 2026-10-12. The total is $42.75.";
-  input.dispatchEvent(new Event("input"));
-  input.focus();
+input.onscroll = () => {
+  highlight.scrollTop = input.scrollTop;
+  highlight.scrollLeft = input.scrollLeft;
 };
+
+for (const example of examples) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "file-row";
+  button.setAttribute("aria-pressed", "false");
+  button.textContent = example.id;
+  button.onclick = () => {
+    for (const other of files.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    input.value = example.text;
+    input.scrollTop = 0;
+    name.textContent = example.id;
+    note.textContent = example.note;
+    refresh();
+  };
+  files.append(button);
+}
+files.querySelector("button")?.click();
 window.addEventListener("pagehide", () => worker.terminate());

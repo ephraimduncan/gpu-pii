@@ -14,6 +14,16 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
+The live demo lists seven short example texts. Select one to load its text. The model marks entities as you type.
+The texts are invented: a support email, a clinic intake form, a server log, an HR note, a group chat, an invoice, and meeting notes without personal information.
+They are not from the training or test data. Each text has a note on its format and its edge cases.
+
+The benchmark section shows exact-entity precision, recall, F1, false positives, and misses for 3,052 synthetic test documents.
+The unfamiliar challenge set is `public/challenges.jsonl`: 52 short agent-written documents with unusual formats. Copy it to `data/challenges.jsonl` to evaluate it.
+The scores in `public/benchmark.json` identify the measured model by SHA-256 and include the evaluation limits.
+Select **Run on this device** for browser timings at four input lengths. These timings exclude model loading and warmup.
+They are not a CPU comparison or evidence that text is safe to share.
+
 For deployment:
 
 ```sh
@@ -23,6 +33,15 @@ bun run preview --port 4173
 
 Deploy `dist/` to a static host with HTTPS. WebGPU requires HTTPS or a trusted local origin such as `localhost`.
 The model files in `public/` are necessary for inference. Python and training data are not necessary to run the web app.
+
+The live app is at https://pii.ephraimduncan.com. To deploy to Cloudflare Workers, authenticate with `bunx wrangler login`, then run:
+
+```sh
+bunx wrangler deploy
+```
+
+Wrangler builds the app and deploys `dist/` to the custom domain.
+The `public/_headers` file prevents Cloudflare from injecting an analytics script.
 
 The build also writes a reusable ES module and TypeScript declarations to `dist/lib/`.
 `createDetector({ modelUrl })` loads the model. `detector.detect(text)` returns a result with spans or an error.

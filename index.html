@@ -1,3 +1,78 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Experimental on-device PII detection with a scratch-trained WebGPU model."><title>gpu-pii · Local PII detection</title></head>
-<body><main><header><span class="eyebrow">gpu-pii / experimental</span><h1>Find sensitive text.<br>Keep it on your device.</h1><p>A small neural model, trained from scratch. Your text stays in this browser. No inference server, analytics, or text storage.</p></header><section aria-labelledby="input-heading"><div class="section-head"><h2 id="input-heading">Inspect text</h2><span id="runtime">Model not loaded</span></div><label for="text">Text to inspect</label><textarea id="text" rows="9" spellcheck="false" autocomplete="off" aria-describedby="scope" placeholder="Enter a note, form, or message…"></textarea><div class="actions"><button id="detect" disabled>Detect PII</button><button id="sample" type="button">Load example</button></div><p id="status" role="status">Loading the model…</p><p id="error" role="alert"></p></section><section aria-labelledby="result-heading"><h2 id="result-heading">Detected spans</h2><div id="result" class="result">Enter text, then select Detect PII.</div><ol id="spans"></ol></section><footer id="scope"><strong>Detection is not a safety guarantee.</strong><p>The experimental model can miss sensitive text or mark ordinary text. Initial scope: English, US postal addresses and identifiers, common phone formats, email, and IPv4/IPv6. Unicode text is preserved. No result proves that text is safe to share.</p><details><summary>Categories and boundaries</summary><p>Personal names exclude titles. Phones include directly attached extensions. Addresses include internal separators. Birth dates require birth context. US SSN does not cover other government IDs. Payment-card spans exclude expiration dates and security codes. IP addresses include private ranges.</p></details></footer></main><script type="module" src="/demo/main.ts"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 3.9MB PII detector that runs on WebGPU in your browser. Text stays on your device.">
+  <title>gpu-pii · on-device PII detection</title>
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/">gpu-pii</a>
+    <nav aria-label="Sections"><a href="#demo">Demo</a><a href="#scores">Scores</a><a href="#api">API</a></nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Find personal information in text without sending the text anywhere.</h1>
+      <p class="lede">A 3.9MB model, trained from scratch, runs on WebGPU inside your browser and marks names, contact details, identifiers, and card numbers as you type. There is no inference server, no analytics, and no CPU fallback. It is an experiment: it can miss sensitive text and mark ordinary text, so treat unmarked text as unverified.</p>
+      <dl class="spec">
+        <div><dt>Weights</dt><dd>3.92<span>MB float32</span></dd></div>
+        <div><dt>Held-out F1</dt><dd>98.51<span>%</span></dd></div>
+        <div><dt>Unfamiliar F1</dt><dd>84.51<span>%</span></dd></div>
+        <div><dt>Runtime</dt><dd>WebGPU<span>on device</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="workbench" id="demo" aria-label="Live demo">
+      <div class="documents" id="files" role="group" aria-label="Public example documents"></div>
+      <div class="panes">
+        <div class="editor-pane">
+          <div class="pane-head"><span id="doc-name">…</span><span id="doc-meta" role="status">loading model…</span></div>
+          <div class="highlight-editor">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <textarea id="input" aria-label="Text to inspect" aria-describedby="scope" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <p id="error" class="error-message" role="alert"></p>
+          </div>
+        </div>
+        <aside class="findings" aria-label="Detected entities">
+          <div class="pane-head"><span>Findings</span><span id="doc-timing"></span></div>
+          <ul class="categories" id="categories"></ul>
+          <ol class="spans" id="spans"></ol>
+        </aside>
+      </div>
+      <div class="statusbar"><span id="doc-note">…</span><span id="scope">A prediction, not permission to share.</span></div>
+    </section>
+
+    <section class="section" id="scores">
+      <div class="section-head"><h2>Scores</h2></div>
+      <div class="table-scroll"><table class="score-table" id="score-table"><caption>Loading benchmark evidence…</caption></table></div>
+      <div id="score-notes"></div>
+      <div id="charts" class="charts"></div>
+    </section>
+
+    <section class="section columns" id="api">
+      <div class="section-head"><h2>API</h2></div>
+      <div class="prose">
+        <p>The build writes a 23KB ES module to <code>dist/lib/gpu-pii.js</code> with TypeScript declarations. <code>createDetector</code> fetches and verifies <code>model.json</code> and the sibling <code>model.bin</code>, then returns a detector or an explicit error. <code>detect</code> returns spans or an error; a device or inference failure is never an empty result. Call <code>dispose</code> to release GPU resources.</p>
+      </div>
+      <pre class="code"><code>import { createDetector } from 'gpu-pii'
+
+const loaded = await createDetector({ modelUrl: '/model.json' })
+if (!loaded.ok) throw new Error(loaded.error.message)
+
+const result = await loaded.value.detect(text)
+<span class="comment">// { ok: true, value: Span[] } | { ok: false, error: { code, message } }
+// Span = { label, start, end }   UTF-16 offsets, end exclusive
+// label: PERSON | EMAIL | PHONE | ADDRESS | DATE_OF_BIRTH | US_SSN | PAYMENT_CARD | IP_ADDRESS</span></code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Experimental software by <a href="https://ephraimduncan.com">Ephraim Duncan</a>. Inspired by <a href="https://gpu-lexer.vercel.app/">gpu-lexer</a>. Type: <a href="/fonts/LICENSE.txt">Geist</a>. Training data: <a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">NVIDIA Nemotron-PII</a>, CC BY 4.0.</p>
+  </footer>
+  <script type="module" src="/demo/main.ts"></script>
+</body>
+</html>

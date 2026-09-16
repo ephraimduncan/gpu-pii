@@ -1,0 +1,8 @@
+{
+  "name": "gpu-pii",
+  "account_id": "8e642ff58d22bbbe4eda926dda88649e",
+  "compatibility_date": "2026-09-16",
+  "build": { "command": "bun run build" },
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "pii.ephraimduncan.com", "custom_domain": true }]
+}
