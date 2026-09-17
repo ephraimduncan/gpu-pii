@@ -47,6 +47,35 @@ The build also writes a reusable ES module and TypeScript declarations to `dist/
 `createDetector({ modelUrl })` loads the model. `detector.detect(text)` returns a result with spans or an error.
 Span offsets use UTF-16 code units with exclusive ends. Call `detector.dispose()` to release GPU resources.
 
+## npm package
+
+Install the package:
+
+```sh
+npm install gpu-pii
+```
+
+Copy `model.json` and `model.bin` from `node_modules/gpu-pii/public/` to the same directory on your static host.
+Use HTTPS or `localhost` in a browser with WebGPU:
+
+```js
+import { createDetector } from "gpu-pii";
+
+const result = await createDetector({ modelUrl: "/model.json" });
+if (!result.ok) throw new Error(result.error.message);
+
+const detector = result.value;
+try {
+  const prediction = await detector.detect("Contact alex@example.com.");
+  if (!prediction.ok) throw new Error(prediction.error.message);
+  console.log(prediction.value);
+} finally {
+  detector.dispose();
+}
+```
+
+The package includes the ES module, TypeScript declarations, and model files. It does not include training data or the demo.
+
 ## Training
 
 Install `uv`, then run:
