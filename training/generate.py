@@ -92,100 +92,361 @@ def generate_split(split: str, count: int, seed: int | None = None) -> list[dict
 
 
 def augment_training(count: int, seed: int) -> list[dict[str, Any]]:
-    """Build independent training examples with varied context and distractors."""
+    """Build independent synthetic training examples covering diverse formats and hard negatives."""
     rng = random.Random(seed)
     context_rng = random.Random(seed + 3)
+
+    first_names = (
+        "Alina", "Benoît", "Celia", "Darius", "Elise", "Farid", "Greta", "Hugo", "Inès", "Jules",
+        "Álvaro", "Élodie", "Íñigo", "Ümit", "Øystein", "Åsa", "Émile", "Sofía", "Tomás", "Raúl",
+        "Hélène", "Céline", "Gábor", "Zoltán", "Jürgen", "Björn", "Sébastien", "François", "André",
+        "Fatima", "Tariq", "Kofi", "Nadia", "Priya", "Kenji", "Wei", "Katarina", "Mateo", "Elena",
+        "Liam", "Maya", "Noah", "Clara", "Owen", "Nora", "Hannah", "Samuel", "Daniel", "Rachel",
+        "Min-Jun", "Mei-Ling", "Jean-Paul", "Anne-Claire", "Mary-Jane", "David", "Sarah", "Emily",
+    )
+    last_names = (
+        "Mercer", "Valdez", "Bernal", "Rossi", "Tanner", "Klein", "Navarro", "Leclerc", "O'Leary",
+        "D'Amico", "O'Connor", "MacLeod", "Al-Mansoor", "Kowalski", "Novak", "Lindholm", "Svensson",
+        "Takahashi", "Patel", "Chen", "Kim", "García", "Martínez", "Rodríguez", "Müller", "Schmid",
+        "Dupont", "Moretti", "Bianchi", "Haddad", "Osei", "Mensah", "Vargas", "Castillo", "Ferreira",
+        "Johansson", "Keller", "Fischer", "Weber", "Brooks", "Hayes", "Bryant", "Griffin", "Coleman",
+        "Foster", "Butler", "Barnes", "Graham", "Sullivan", "Wallace", "Reynolds", "Ellis", "Gibson",
+        "Cruz", "Marshall", "Ortiz", "Gomez", "Murray", "Freeman", "Simpson", "Tucker", "Porter",
+        "Crawford", "Boyd", "Morales", "Kennedy", "Dixon", "Ramos", "Reyes", "Gordon", "Holmes",
+        "Kovačević", "Babić", "Marković", "Janković", "Vuković", "Kovačić", "Novák", "Černý",
+        "Král", "Šimůnek", "Wójcik", "Górski", "Mészáros", "Horváth", "Şahin", "Öztürk", "Yılmaz",
+        "Çelik", "Grigoraș", "Žukauskas", "Bălan", "Łukasik", "Dąbrowski", "Szymański",
+    )
+    titles = ("Dr.", "Mr.", "Ms.", "Mrs.", "Prof.", "Rev.")
+    cities = (
+        "Austin", "Madison", "Jordan", "Sydney", "Jackson", "Charlotte", "Lincoln", "Victoria",
+        "Savannah", "Brooklyn", "Alexandria", "Helena", "Phoenix", "Carson", "Houston", "Dallas",
+        "Orlando", "Florence", "Trenton", "Camden", "Logan", "Boston", "Denver", "Seattle",
+        "Portland", "Chicago", "Paris", "London", "Berlin", "Madrid", "Dublin", "Tokyo", "Vienna",
+        "Rome", "Milan", "Geneva", "Zurich", "Toronto", "Montreal", "Vancouver", "Ottawa", "Lima",
+    )
+    states = ("CA", "TX", "WA", "NY", "MA", "IL", "CO", "OR", "FL", "GA", "VA", "PA", "OH", "MI")
+    street_names = (
+        "Oak", "Pine", "Elm", "Spruce", "Alder", "Cypress", "Linden", "Walnut", "Chestnut", "Poplar",
+        "River", "Valley", "Meadow", "Forest", "Sunset", "Ridge", "Park", "Lake", "Spring", "Highland",
+    )
+    street_types = ("Street", "St", "Avenue", "Ave", "Road", "Rd", "Lane", "Ln", "Drive", "Dr", "Boulevard", "Blvd", "Way")
+    months = (
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    )
     cues = {
-        "PERSON": ("Name", "Attendee", "Patient", "Signed by", "Author", "Contact person", "Recipient"),
-        "EMAIL": ("Email", "Mailbox", "Reply to", "Send mail to", "Contact", "E-mail", "To"),
-        "PHONE": ("Telephone", "Call", "Mobile", "Fax", "Reach us at", "Phone", "Callback"),
-        "ADDRESS": ("Address", "Deliver to", "Residence", "Ship to", "Located at", "Mailing address"),
-        "DATE_OF_BIRTH": ("DOB", "Born on", "Birth date", "Birthday", "Date of birth", "Birthdate"),
-        "US_SSN": ("SSN", "Social security", "Social Security number", "US SSN", "Taxpayer SSN"),
-        "PAYMENT_CARD": ("Card", "Pay with", "Credit card", "Debit card", "Card number", "Payment"),
-        "IP_ADDRESS": ("IP", "Host", "Client address", "Remote peer", "Server", "Connected from"),
+        "PERSON": ("Name", "Full name", "Attendee", "Patient", "Signed by", "Author", "Contact person", "Recipient", "Manager", "Applicant"),
+        "EMAIL": ("Email", "Mailbox", "Reply to", "Send mail to", "Contact", "E-mail", "To", "sender"),
+        "PHONE": ("Telephone", "Call", "Mobile", "Fax", "Reach us at", "Phone", "Callback", "Tel", "Direct"),
+        "ADDRESS": ("Address", "Deliver to", "Residence", "Ship to", "Located at", "Mailing address", "Billing address", "Street address"),
+        "DATE_OF_BIRTH": ("DOB", "Born on", "Birth date", "Birthday", "Date of birth", "Birthdate", "dob"),
+        "US_SSN": ("SSN", "Social security", "Social Security number", "US SSN", "Taxpayer SSN", "Social Security No.", "ssn"),
+        "PAYMENT_CARD": ("Card", "Pay with", "Credit card", "Debit card", "Card number", "Account card", "pan"),
+        "IP_ADDRESS": ("IP", "Host", "Client address", "Remote peer", "Server", "Connected from", "X-Real-IP", "Upstream", "Source IP"),
     }
+
+    def rand_date(y_lo: int, y_hi: int) -> str:
+        y = rng.randrange(y_lo, y_hi)
+        m = rng.randrange(1, 13)
+        d = rng.randrange(1, 29)
+        style = rng.randrange(4)
+        if style == 0:
+            return f"{y}-{m:02d}-{d:02d}"
+        if style == 1:
+            return f"{m:02d}/{d:02d}/{y}"
+        if style == 2:
+            return f"{months[m - 1]} {d}, {y}"
+        return f"{d} {months[m - 1]} {y}"
+
+    def rand_person() -> str:
+        f = rng.choice(first_names)
+        l = rng.choice(last_names)
+        kind = rng.randrange(10)
+        if kind == 0:
+            val = f"{f[0]}. {l}"
+        elif kind == 1:
+            val = f"{f[0]}.{rng.choice('ABCDEFGHJKLMNPRSTW')}. {l}"
+        elif kind == 2:
+            val = f"{f} {rng.choice('ABCDEFGHJKLMNPRSTW')}. {l}"
+        elif kind == 3:
+            val = f"{f} de {l}"
+        else:
+            val = f"{f} {l}"
+        return val.replace("'", rng.choice(("'", "’")))
+
+    def rand_phone(idx: int) -> str:
+        area = rng.choice((202, 212, 312, 415, 512, 617, 650, 718, 800, 917))
+        mid = rng.randrange(200, 999)
+        tail = rng.randrange(1000, 10000)
+        style = rng.randrange(6)
+        if style == 0:
+            base = f"({area}) {mid}-{tail:04d}"
+        elif style == 1:
+            base = f"+1 ({area}) {mid}-{tail:04d}"
+        elif style == 2:
+            base = f"{area}.{mid}.{tail:04d}"
+        elif style == 3:
+            base = f"{area}-{mid}-{tail:04d}"
+        elif style == 4:
+            base = rng.choice((
+                f"+44 20 {rng.randrange(7000, 8999)} {tail:04d}",
+                f"+44 1632 960{idx % 1000:03d}",
+                f"+49 30 {rng.randrange(1000, 9999)} {tail:04d}",
+                f"+61 2 5550 {tail:04d}",
+            ))
+        else:
+            base = f"+1 {area} {mid} {tail:04d}"
+        if rng.random() < 0.35:
+            ext_num = rng.randrange(10, 999)
+            base += rng.choice((f" ext. {ext_num}", f" ext {ext_num}", f" x{ext_num}", f" extension {ext_num}"))
+        return base
+
+    def rand_address() -> str:
+        num = rng.randrange(10, 9950)
+        st = f"{num} {rng.choice(street_names)} {rng.choice(street_types)}"
+        if rng.random() < 0.5:
+            unit_lbl = rng.choice(("Apt", "Unit", "Suite", "Ste", "#"))
+            unit_val = f"{rng.randrange(1, 500)}{rng.choice(('', 'A', 'B'))}"
+            st += f", {unit_lbl} {unit_val}" if unit_lbl != "#" else f" #{unit_val}"
+        if rng.random() < 0.25:
+            return st
+        city = rng.choice(cities)
+        state = rng.choice(states)
+        zipcode = f"{rng.randrange(10001, 99950):05d}"
+        sep = rng.choice((", ", "\n", "\r\n", " | "))
+        return f"{st}{sep}{city}, {state} {zipcode}"
+
+    def rand_email(idx: int) -> str:
+        local = rng.choice(("help", "billing", "mail", "team", "office", "info", "ops", "admin", "support", f"member{idx % 900}", f"case.{idx % 900}"))
+        local += rng.choice(("", "+archive", "+north", "_desk", "-notes", ".team"))
+        domain = rng.choice(("sample.example", "mail.example.org", "training.example.net", "desk.example.co.uk", "portal.example.edu"))
+        at, dot = rng.choice((("@", "."), ("@", "."), ("@", "."), (" [at] ", " [dot] "), (" at ", " dot "), ("(at)", "(dot)")))
+        return local + at + domain.replace(".", dot)
+
+    def rand_ssn() -> str:
+        a = rng.randrange(100, 999)
+        if a == 666:
+            a = 667
+        b = rng.randrange(10, 99)
+        c = rng.randrange(1000, 9999)
+        return f"{a:03d}-{b:02d}-{c:04d}" if rng.random() < 0.65 else f"{a:03d}{b:02d}{c:04d}"
+
+    def rand_card() -> str:
+        length = rng.choice((15, 16, 16))
+        prefix = rng.choice(("34", "37")) if length == 15 else rng.choice(("41", "45", "51", "55", "60"))
+        body = prefix + "".join(str(rng.randrange(10)) for _ in range(length - 3))
+        number = body + str((_luhn_digit(body) + 1) % 10)
+        if length == 15:
+            return rng.choice((number, f"{number[:4]} {number[4:10]} {number[10:]}", f"{number[:4]}-{number[4:10]}-{number[10:]}"))
+        sep = rng.choice(("", " ", "-"))
+        return sep.join(number[i:i + 4] for i in range(0, 16, 4))
+
+    def rand_ip() -> str:
+        kind = rng.randrange(6)
+        if kind < 3:
+            prefix = rng.choice(("192.0.2", "198.51.100", "203.0.113", "10.0.0", "10.20.30", "172.16.4", "172.20.8"))
+            return f"{prefix}.{rng.randrange(1, 255)}"
+        if kind == 3:
+            return f"2001:db8:{rng.randrange(65536):x}::{rng.randrange(65536):x}:{rng.randrange(65536):x}"
+        if kind == 4:
+            return rng.choice(("::1", f"fe80::{rng.randrange(1, 256):x}", f"fe80::{rng.randrange(65536):x}:{rng.randrange(65536):x}"))
+        return f"::ffff:192.0.2.{rng.randrange(1, 255)}"
+
+    def rand_negative(idx: int) -> str:
+        city = rng.choice(cities)
+        city2 = rng.choice(cities)
+        state = rng.choice(states)
+        zipcode = f"{rng.randrange(10001, 99950):05d}"
+        date = rand_date(1965, 2030)
+        date2 = rand_date(1975, 2030)
+        hist_date = rand_date(1965, 2015)
+        title_word = f"{rng.choice(('Autumn', 'Silver', 'Golden', 'Red', 'Blue', 'North', 'Quiet', 'Amber'))} {rng.choice(('Road', 'Street', 'Avenue', 'Lane', 'Drive'))}"
+        proj_word = f"{rng.choice(('Spruce', 'Alder', 'Walnut', 'Oak', 'Pine', 'Elm'))} {rng.choice(('Street', 'Road', 'Avenue', 'Way'))}"
+        mac = ":".join(f"{rng.randrange(256):02X}" for _ in range(6))
+        placeholder = rng.choice(("Withheld", "Not Applicable", "Pending", "Unknown", "N/A", "TBD", "None", "Yoga", "Cardio", "Lambda", "Entity"))
+        inv = rng.randrange(10**8, 10**9)
+        rout = f"0{rng.randrange(10**7, 10**8)}"
+        n4 = rng.randrange(1000, 9999)
+        pool = (
+            f"Quarterly review scheduled for {hist_date} at our {city} branch.",
+            f"Meeting held on {hist_date} in {city}.",
+            f"Billing statement #{inv} payable by {date2}. Balance: ${rng.randrange(10, 9999)}.{rng.randrange(100):02d}.",
+            f"PO number {inv}; routing number {rout}.",
+            f"Regional hubs operate in {city} and {city2} without street-level dispatch.",
+            f"Software release {rng.randrange(1, 9)}.{rng.randrange(10)}.{rng.randrange(50)} compiled under build {rng.randrange(20200101, 20291231)}.",
+            f"NIC hardware identifier {mac} detected on eth0.",
+            f"Renewal {rng.randrange(1, 13):02d}/{rng.randrange(26, 35)}, PIN check {rng.randrange(100, 999)}, card ending in {n4}.",
+            f"Batch shipments {n4}, {rng.randrange(1000, 9999)}, {rng.randrange(1000, 9999)}, and {rng.randrange(1000, 9999)} cleared customs.",
+            f"Codename {title_word} replaces the legacy {proj_word} milestone in Q4.",
+            f"Project title: {title_word}; release branch: {proj_word}.",
+            f"Region: {city}; State: {state}; ZIP: {zipcode}.",
+            f'{{"record":"neg-{idx}","city":"{city}","office":"{city2}","status":"{placeholder}"}}',
+            f"Purchase order {inv}; bank routing {rout}; voucher XY-{rng.randrange(100,999)}-{rng.randrange(10,99)}-{n4}-K.",
+            f"Catalog entry added in {rng.randrange(1970, 2020)} and archived on {date2}.",
+            f"Reading: {rng.randrange(10, 40)}.{rng.randrange(10)} C | ratio {rng.randrange(1,9)}:{rng.randrange(1,9)} | timer {rng.randrange(1,23):02d}:{rng.randrange(10,59):02d}.",
+            f"Name: {placeholder}\nDepartment: {placeholder}\nBranch city: {city}\nPortal: https://docs.sample{idx % 500}.example/help",
+            f"Multilingual note — 日本語 🌐 résumé naïve — {city} desk summary with zero personal fields.",
+            f"<code>&lt;script&gt;</code> literal markup; every payment card has 15 or 16 digits, none listed here.",
+            f"Public directory domain: {city.lower()}.example. No email mailbox is listed.",
+        )
+        return rng.choice(pool)
+
     records = []
     for index in range(count):
-        label = rng.choice(LABELS)
-        value = _entity("train", label, index + 100_000, rng)
-        if label == "PERSON":
-            first = rng.choice(("Alina", "Benoît", "Celia", "Darius", "Elise", "Farid", "Greta", "Hugo", "Inès", "Jules"))
-            last = rng.choice(("Mercer", "Valdez", "Bernal", "Rossi", "Tanner", "Klein", "Navarro", "Leclerc", "O'Leary", "D'Amico"))
-            value = first + rng.choice((" ", " Q. ", " de ", "-")) + last
-            value = value.replace("'", rng.choice(("'", "’", "ʼ")))
-        elif label == "EMAIL":
-            local = rng.choice(("help", "billing", "mail", "team", "office", "info", f"member{index}", f"case.{index}"))
-            local += rng.choice(("", "+archive", "_desk", "-notes"))
-            domain = rng.choice(("sample.example", "mail.example.org", "training.example.net"))
-            at, dot = rng.choice((("@", "."), (" [at] ", " [dot] "), (" at ", " dot "), ("(at)", "(dot)"), (" AT ", " DOT ")))
-            value = local + at + domain.replace(".", dot)
-        elif label == "PHONE" and rng.random() < 0.5:
-            value = rng.choice((f"+44 1632 960{index % 1000:03d}", f"+61 2 5550 {index % 10000:04d}", f"+1-212-555-{index % 100:04d}"))
-        elif label == "PAYMENT_CARD":
-            length = rng.choice((15, 16))
-            prefix = rng.choice(("34", "37")) if length == 15 else rng.choice(("41", "51", "60"))
-            body = prefix + "".join(str(rng.randrange(10)) for _ in range(length - 3))
-            number = body + str((_luhn_digit(body) + 1) % 10)
-            if length == 15:
-                value = rng.choice((number, f"{number[:4]} {number[4:10]} {number[10:]}"))
-            else:
-                sep = rng.choice(("", " ", "-"))
-                value = sep.join(number[i:i + 4] for i in range(0, 16, 4))
-        elif label == "IP_ADDRESS" and rng.random() < 0.5:
-            value = rng.choice((f"2001:db8:{rng.randrange(65536):x}::{rng.randrange(65536):x}",
-                                f"fe80::{rng.randrange(65536):x}:{rng.randrange(65536):x}",
-                                f"::ffff:192.0.2.{rng.randrange(1, 255)}", "::1"))
+        if rng.random() < 0.28:
+            text = rand_negative(index)
+            if rng.random() < 0.4:
+                text = text + rng.choice((" ", "\n")) + rand_negative(index + 777)
+            records.append({
+                "id": f"augmented-train-{index:06d}",
+                "source": "generated/train",
+                "text": text,
+                "spans": [],
+                "ignore": [],
+                "group": "generated:train:augmented-neg",
+            })
+            continue
+
+        label = LABELS[index % len(LABELS)]
         cue = rng.choice(cues[label])
         if rng.random() < 0.2:
             cue = cue.lower()
-        elif rng.random() < 0.2:
+        elif rng.random() < 0.15:
             cue = cue.upper()
-        form = rng.randrange(6)
-        if form == 0:
-            parts = [cue + ": ", (label, value), "."]
-        elif form == 1:
-            parts = [cue + " = '", (label, value), "'"]
-        elif form == 2:
-            parts = ['{"' + cue.replace(" ", "_") + '":"', (label, value), '"}']
-        elif form == 3:
-            parts = ["Please record the " + cue.lower() + " as ", (label, value), ". Thank you."]
-        elif form == 4:
-            parts = [cue + "?\r\n> ", (label, value), "\r\nConfirmed."]
-        else:
-            parts = [cue + "\t", (label, value), "\tverified"]
-        if label == "IP_ADDRESS" and rng.random() < 0.6:
-            parts = [cue + "=[", (label, value), f"]:{rng.choice((80, 443, 8080))}"]
-            if rng.random() < 0.5:
-                parts = [cue + " ", (label, value), f"/{rng.choice((16, 24, 64, 128))}"]
-        date = f"{rng.randrange(1950, 2030)}-{rng.randrange(1, 13):02d}-{rng.randrange(1, 28):02d}"
-        city = rng.choice(("Madrid", "Berlin", "Dublin", "Lima", "Tokyo", "Accra", "Vienna"))
-        project = rng.choice(("Silver Orchard", "Blue Harbor", "Golden Summit", "Red Willow", "Cedar Engine"))
-        mac = ":".join(f"{rng.randrange(256):02x}" for _ in range(6))
-        negatives = (
-            f"The appointment date is {date}. The meeting takes place in {city}.",
-            f"Release date: {date}. Version: {rng.randrange(10)}.{rng.randrange(10)}.{rng.randrange(100)}.",
-            f"MAC address: {mac}. Hardware inventory only.",
-            f"Website: https://www.sample{index}.example/docs. No mailbox was supplied.",
-            f"Project {project} ships next month. This is a product name, not a person.",
-            f"Invoice number: {rng.randrange(10**8, 10**9)}. Total: ${rng.randrange(1000)}.99.",
-            f"Office city: {city}. Country: example. No street address is listed.",
-            f"Order date={date}; expiry=09/28; cvv={rng.randrange(100, 1000)}.",
-        )
-        distractor = rng.choice(negatives)
-        if rng.random() < 0.3:
-            parts = [distractor]
-        elif rng.random() < 0.5:
-            parts = [distractor, rng.choice(("\n", " ", "\r\n", "\t"))] + parts
-        else:
-            parts += [rng.choice(("\n", " ", "\r\n", "\t")), distractor]
-        if context_rng.random() < 0.125:
-            prefix = (context_rng.choice(negatives) + "\n") * context_rng.randint(8, 64)
-            suffix = ("\n" + context_rng.choice(negatives)) * context_rng.randint(8, 64)
+
+        parts: list[str | tuple[str, str]]
+        form = rng.randrange(7)
+        if label == "PERSON":
+            p1 = rand_person()
+            if form == 0:
+                parts = [f"Please notify {rng.choice(titles)} ", (label, p1), " before Friday."]
+            elif form == 1:
+                p2 = rand_person()
+                parts = [rng.choice(("• ", "Note: ", "📌 ", "")), "Assigned ", (label, p1), " to pair with ", (label, p2), "."]
+            elif form == 2:
+                parts = ["Our coordinator, ", (label, p1), f", flew in from {rng.choice(cities)} yesterday."]
+            elif form == 3:
+                parts = [f"{cue}: ", (label, p1), ". Later in the meeting, ", (label, p1), " signed off."]
+            elif form == 4:
+                parts = ['{"', cue.lower().replace(" ", "_"), '":"', (label, p1), f'","city":"{rng.choice(cities)}"}}']
+            elif form == 5:
+                parts = ["Spoke briefly with ", (label, p1), "; follow-up pending."]
+            else:
+                parts = [f"{cue}=", (label, p1), f"; city={rng.choice(cities)}"]
+        elif label == "EMAIL":
+            v = rand_email(index)
+            if form == 0:
+                parts = ["Forward copies to <", (label, v), "> right away."]
+            elif form == 1:
+                parts = ['{"', cue.lower().replace(" ", "_"), '":"', (label, v), '"}']
+            elif form == 2:
+                parts = ["Send updates via ", (label, v), ", rather than the ticket queue."]
+            elif form == 3:
+                parts = [f"{cue}=", (label, v), "; verified=true"]
+            else:
+                parts = [f"{cue}: ", (label, v), "."]
+        elif label == "PHONE":
+            v = rand_phone(index)
+            if form == 0:
+                parts = [rng.choice(("fax=", "tel=", "phone=", "mobile=")), (label, v), f"; retries={rng.randrange(1, 20)}"]
+            elif form == 1:
+                parts = ["Reach the on-call desk at ", (label, v), " after hours."]
+            elif form == 2:
+                parts = ["Direct line: ", (label, v), f" (rate $0.{rng.randrange(10, 99)}/min)."]
+            elif form == 3:
+                parts = ['{"phone":"', (label, v), '","region":"NA"}']
+            else:
+                parts = [f"{cue}: ", (label, v), "."]
+        elif label == "ADDRESS":
+            v = rand_address()
+            if form == 0:
+                parts = ["Mailing label:\r\n", (label, v), "\r\nStandard ground."]
+            elif form == 1:
+                parts = ["Courier dropped the box at ", (label, v), " before noon."]
+            elif form == 2:
+                parts = ["Current home: ", (label, v), f". Next seminar is in {rng.choice(cities)}."]
+            elif form == 3:
+                parts = [f"{cue}: ", (label, v), f"\nMass: {rng.randrange(1, 20)} kg"]
+            else:
+                parts = [f"{cue}: ", (label, v.replace("\r\n", ", ").replace("\n", ", ")), "."]
+        elif label == "DATE_OF_BIRTH":
+            dob = rand_date(1945, 2012)
+            other_date = rand_date(2020, 2030)
+            if form == 0:
+                parts = [f"{rng.choice(('DOB', 'dob', 'birthdate'))}=", (label, dob), f"; {rng.choice(('next_visit', 'scheduled', 'due', 'issued'))}={other_date}"]
+            elif form == 1:
+                parts = ["Record shows birth date ", (label, dob), f"; certificate printed on {other_date}."]
+            elif form == 2:
+                parts = ["Note that ", (label, dob), f" is the member's birthday, unlike the {rng.choice(('audit', 'renewal', 'billing'))} date {other_date}."]
+            elif form == 3:
+                parts = ["Born ", (label, dob), f", hired on {other_date}."]
+            elif form == 4:
+                parts = [f"{cue}: ", (label, dob), f"\nUpdated: {other_date}"]
+            else:
+                parts = ['{"dob":"', (label, dob), f'","created":"{other_date}"}}']
+        elif label == "US_SSN":
+            v = rand_ssn()
+            other_num = rng.randrange(10000, 999999999)
+            if form == 0:
+                parts = ["Payroll entry for US Social Security number is ", (label, v), "."]
+            elif form == 1:
+                parts = [f"{cue}: ", (label, v), f"\nBadge ID: {other_num}"]
+            elif form == 2:
+                parts = ["Verified Social Security number ", (label, v), f" (separate from invoice {other_num})."]
+            elif form == 3:
+                parts = ["ssn=", (label, v), f"; ref={other_num}"]
+            else:
+                parts = ["Tax form SSN ", (label, v), " verified."]
+        elif label == "PAYMENT_CARD":
+            v = rand_card()
+            cvv = rng.randrange(100, 999)
+            exp = f"{rng.randrange(1, 13):02d}/{rng.randrange(26, 35)}"
+            if form == 0:
+                parts = ["Billed card ", (label, v), f" (exp {exp}, code {cvv}) for ${rng.randrange(5, 900)}.{rng.randrange(100):02d}."]
+            elif form == 1:
+                parts = ['pan="', (label, v), f'", cvv="{cvv}", exp="{exp}"']
+            elif form == 2:
+                parts = ["Demo payment card ", (label, v), f" — order #{rng.randrange(100000, 999999)}."]
+            elif form == 3:
+                parts = [f"{cue}: ", (label, v), f". Auth {rng.randrange(100000, 999999)}."]
+            else:
+                parts = [f"{cue}=", (label, v), f"; receipt={rng.randrange(10000, 99999)}"]
+        else:  # IP_ADDRESS
+            v = rand_ip()
+            if form == 0 and ":" not in v:
+                parts = ["Timeout reaching ", (label, v), f":{rng.choice((80, 443, 8080, 8443))} after {rng.randrange(2, 9)} retries."]
+            elif form == 1:
+                v2 = rand_ip()
+                parts = ["Proxy chain: ", (label, v), ", ", (label, v2)]
+            elif form == 2 and ":" in v:
+                parts = ["Endpoint https://[", (label, v), f"]:{rng.choice((443, 8443, 9000))}/healthz responded 200."]
+            elif form == 3:
+                v2 = rng.choice((f"fe80::{rng.randrange(1, 65535):x}", "::1", f"2001:db8::{rng.randrange(1, 255):x}"))
+                parts = ["Interfaces ", (label, "::1" if rng.random() < 0.5 else v), " and ", (label, v2), " passed ping checks."]
+            elif form == 4:
+                parts = [f"{cue} ", (label, v), f"/{rng.choice((16, 24, 64, 128))}"]
+            else:
+                parts = ["client=", (label, v), f":{rng.choice((80, 443, 8080))} status=200"]
+
+        if rng.random() < 0.45:
+            distractor = rand_negative(index + 50_000)
+            sep = rng.choice(("\n", " ", "\r\n"))
+            parts = [distractor, sep] + parts if rng.random() < 0.5 else parts + [sep, distractor]
+        if context_rng.random() < 0.08:
+            prefix = (rand_negative(index + 100_000) + "\n") * context_rng.randint(6, 32)
+            suffix = ("\n" + rand_negative(index + 200_000)) * context_rng.randint(6, 32)
             parts = [prefix] + parts + [suffix]
+
         text, spans = _render(parts)
-        records.append({"id": f"augmented-train-{index:06d}", "source": "generated/train", "text": text,
-                        "spans": spans, "ignore": [], "group": f"generated:train:augmented-{form}"})
+        records.append({
+            "id": f"augmented-train-{index:06d}",
+            "source": "generated/train",
+            "text": text,
+            "spans": spans,
+            "ignore": [],
+            "group": f"generated:train:augmented-{label}-{form}",
+        })
     return records
 
 

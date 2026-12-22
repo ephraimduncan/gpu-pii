@@ -1,10 +1,11 @@
-import { decode, LABELS, prepare, viterbi } from "./features";
-import type { PreparedText, Span } from "./features";
+import { decode, LABELS, makeCrfParams, prepare } from "./features";
+import type { CrfParams, PreparedText, Span } from "./features";
 import { createGpuRuntime } from "./gpu";
 import type { GpuRuntime, ModelManifest, Result, RuntimeInfo, TensorLayout } from "./gpu";
 
 const CLASS_COUNT = 17;
 const MAX_INPUT_CODE_UNITS = 1_000_000;
+const MAX_MODEL_BYTES = 1_000_000;
 
 const MODEL_LABELS = [
   "O",
@@ -12,31 +13,49 @@ const MODEL_LABELS = [
 ] as const;
 
 const ARCHITECTURE = {
-  vocabSize: 8_744,
-  featureCount: 6,
+  vocabSize: 7_792,
+  featureCount: 8,
   convKernelSize: 3,
-  convDilations: [1, 2, 4, 8, 16],
+  convDilations: [1, 2, 4, 8, 16, 32],
   classCount: 17,
   windowSize: 512,
-  coreSize: 450,
-  haloSize: 31,
+  coreSize: 386,
+  haloSize: 63,
 } as const;
 
 function tensorLayout(width: number) {
   const tensors: Record<string, TensorLayout> = {};
-  let offset = 0;
-  const add = (name: string, ...shape: number[]): void => {
-    tensors[name] = { shape, offset };
-    offset += shape.reduce((size, dimension) => size * dimension, 1);
+  let byteOffset = 0;
+
+  const add = (name: string, dtype: "int8" | "float32", ...shape: number[]): void => {
+    const elements = shape.reduce((size, dim) => size * dim, 1);
+    const byteLength = dtype === "int8" ? elements : elements * 4;
+    tensors[name] = { dtype, shape, byteOffset, byteLength };
+    byteOffset += byteLength;
+    const pad = (4 - (byteOffset % 4)) % 4;
+    byteOffset += pad;
   };
-  add("embedding", ARCHITECTURE.vocabSize, width);
+
+  add("embedding", "int8", ARCHITECTURE.vocabSize, width);
   for (let layer = 0; layer < ARCHITECTURE.convDilations.length; layer += 1) {
-    add(`conv${layer}Weight`, width, width, ARCHITECTURE.convKernelSize);
-    add(`conv${layer}Bias`, width);
+    add(`conv${layer}Weight`, "int8", width, ARCHITECTURE.convKernelSize, width);
   }
-  add("classifierWeight", CLASS_COUNT, width);
-  add("classifierBias", CLASS_COUNT);
-  return { tensors, byteLength: offset * 4 };
+  const i8ByteLength = byteOffset;
+
+  add("embeddingScale", "float32", ARCHITECTURE.vocabSize);
+  add("embedNormWeight", "float32", width);
+  for (let layer = 0; layer < ARCHITECTURE.convDilations.length; layer += 1) {
+    add(`conv${layer}Scale`, "float32", width);
+    add(`conv${layer}Bias`, "float32", width);
+    add(`norm${layer}Weight`, "float32", width);
+  }
+  add("classifierWeight", "float32", CLASS_COUNT, width);
+  add("classifierBias", "float32", CLASS_COUNT);
+  add("crfStart", "float32", CLASS_COUNT);
+  add("crfTrans", "float32", CLASS_COUNT, CLASS_COUNT);
+  add("crfEnd", "float32", CLASS_COUNT);
+
+  return { tensors, i8ByteLength, byteLength: byteOffset };
 }
 
 /** Options for loading a browser detector. */
@@ -64,7 +83,7 @@ export interface Detector {
 }
 
 /**
- * Fetch, verify, and load a format-1 detector and its sibling `model.bin` file.
+ * Fetch, verify, and load a Format-2 INT8 detector and its sibling `model.bin` file.
  * Returns an explicit error when assets or WebGPU cannot be used; there is no CPU fallback.
  */
 export async function createDetector(options: CreateDetectorOptions): Promise<Result<Detector>> {
@@ -84,12 +103,12 @@ export async function createDetector(options: CreateDetectorOptions): Promise<Re
 
   const model = await loadModel(manifestUrl);
   if (!model.ok) return model;
-  const gpu = await createGpuRuntime(model.value.manifest, model.value.weights);
+  const gpu = await createGpuRuntime(model.value.manifest, model.value.binary);
   if (!gpu.ok) return gpu;
-  return { ok: true, value: detector(gpu.value) };
+  return { ok: true, value: detector(gpu.value, model.value.crf) };
 }
 
-function detector(gpu: GpuRuntime): Detector {
+function detector(gpu: GpuRuntime, crf: CrfParams): Detector {
   let disposed = false;
 
   return {
@@ -112,10 +131,12 @@ function detector(gpu: GpuRuntime): Detector {
         return fail(code, `Detector could not prepare the input: ${message(cause)}`);
       }
 
-      const output = await gpu.logits(prepared.features);
-      if (!output.ok) return output;
+      if (prepared.count === 0) return { ok: true, value: [] };
+
+      const labels = await gpu.predictLabels(prepared.features, crf, true);
+      if (!labels.ok) return labels;
       try {
-        return { ok: true, value: decode(prepared.ranges, viterbi(output.value)) };
+        return { ok: true, value: decode(prepared.starts, prepared.ends, labels.value) };
       } catch (cause) {
         const code = cause instanceof RangeError ? "INPUT_TOO_LARGE" : "TEXT_DECODING_FAILED";
         return fail(code, `Detector could not decode the input: ${message(cause)}`);
@@ -131,7 +152,7 @@ function detector(gpu: GpuRuntime): Detector {
 
 async function loadModel(
   manifestUrl: URL,
-): Promise<Result<{ readonly manifest: ModelManifest; readonly weights: Float32Array<ArrayBuffer> }>> {
+): Promise<Result<{ readonly manifest: ModelManifest; readonly binary: ArrayBuffer; readonly crf: CrfParams }>> {
   let response: Response;
   try {
     response = await fetch(manifestUrl);
@@ -162,22 +183,22 @@ async function loadModel(
     return fail("MODEL_FETCH_FAILED", `Model weights fetch failed with HTTP ${weightsResponse.status}`);
   }
 
-  let bytes: ArrayBuffer;
+  let binary: ArrayBuffer;
   try {
-    bytes = await weightsResponse.arrayBuffer();
+    binary = await weightsResponse.arrayBuffer();
   } catch (cause) {
     return fail("MODEL_FETCH_FAILED", `Model weights read failed: ${message(cause)}`);
   }
-  if (bytes.byteLength !== parsed.value.byteLength) {
+  if (binary.byteLength !== parsed.value.byteLength) {
     return fail(
       "MODEL_WEIGHTS_INVALID",
-      `Model weights have ${bytes.byteLength} bytes; expected ${parsed.value.byteLength}`,
+      `Model weights have ${binary.byteLength} bytes; expected ${parsed.value.byteLength}`,
     );
   }
 
   let digest: ArrayBuffer;
   try {
-    digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    digest = await globalThis.crypto.subtle.digest("SHA-256", binary);
   } catch (cause) {
     return fail("MODEL_HASH_FAILED", `Model SHA-256 failed: ${message(cause)}`);
   }
@@ -189,11 +210,25 @@ async function loadModel(
   if (new Uint8Array(new Uint32Array([1]).buffer)[0] !== 1) {
     return fail("MODEL_WEIGHTS_INVALID", "Model weights require a little-endian browser");
   }
-  const weights = new Float32Array(bytes);
-  for (const value of weights) {
-    if (!Number.isFinite(value)) return fail("MODEL_WEIGHTS_INVALID", "Model weights contain a non-finite value");
+
+  // Validate only the compact FP32 parameter section (scales, norms, biases, classifier, CRF).
+  const f32Section = new Float32Array(binary, parsed.value.i8ByteLength);
+  for (let i = 0; i < f32Section.length; i += 1) {
+    if (!Number.isFinite(f32Section[i]!)) {
+      return fail("MODEL_WEIGHTS_INVALID", "Model parameters contain a non-finite value");
+    }
   }
-  return { ok: true, value: { manifest: parsed.value, weights } };
+
+  const sliceF32 = (name: string): Float32Array => {
+    const t = parsed.value.tensors[name]!;
+    return new Float32Array(binary.slice(t.byteOffset, t.byteOffset + t.byteLength));
+  };
+  const crf = makeCrfParams(
+    sliceF32("crfStart"),
+    sliceF32("crfTrans"),
+    sliceF32("crfEnd"),
+  );
+  return { ok: true, value: { manifest: parsed.value, binary, crf } };
 }
 
 function parseManifest(value: unknown): Result<ModelManifest> {
@@ -201,23 +236,25 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     typeof value !== "object"
     || value === null
     || Array.isArray(value)
-    || !hasKeys(value, ["format", "architecture", "labels", "byteLength", "sha256", "tensors"])
+    || !hasKeys(value, ["format", "precision", "architecture", "labels", "i8ByteLength", "byteLength", "sha256", "tensors"])
   ) {
-    return fail("MODEL_MANIFEST_INVALID", "Model manifest fields do not match format 1");
+    return fail("MODEL_MANIFEST_INVALID", "Model manifest fields do not match format 2");
   }
 
   const format = Reflect.get(value, "format");
+  const precision = Reflect.get(value, "precision");
+  const i8ByteLength = Reflect.get(value, "i8ByteLength");
   const byteLength = Reflect.get(value, "byteLength");
   const sha256 = Reflect.get(value, "sha256");
   const labels = Reflect.get(value, "labels");
-  if (format !== 1) {
-    return fail("MODEL_MANIFEST_INVALID", "Model manifest format or byte length does not match format 1");
+  if (format !== 2 || precision !== "int8") {
+    return fail("MODEL_MANIFEST_INVALID", "Model manifest format or precision does not match format 2 int8");
   }
   if (typeof sha256 !== "string" || !/^[0-9a-f]{64}$/.test(sha256)) {
     return fail("MODEL_MANIFEST_INVALID", "Model manifest sha256 must be 64 lowercase hexadecimal characters");
   }
   if (!sameArray(labels, MODEL_LABELS)) {
-    return fail("MODEL_MANIFEST_INVALID", "Model manifest BIO label ordering does not match format 1");
+    return fail("MODEL_MANIFEST_INVALID", "Model manifest BIO label ordering does not match format 2");
   }
 
   const architecture = Reflect.get(value, "architecture");
@@ -227,21 +264,31 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     || Array.isArray(architecture)
     || !hasKeys(architecture, [...Object.keys(ARCHITECTURE), "embeddingSize", "hiddenSize"])
   ) {
-    return fail("MODEL_MANIFEST_INVALID", "Model manifest architecture fields do not match format 1");
+    return fail("MODEL_MANIFEST_INVALID", "Model manifest architecture fields do not match format 2");
   }
   for (const [name, expected] of Object.entries(ARCHITECTURE)) {
     const actual = Reflect.get(architecture, name);
     const matches = Array.isArray(expected) ? sameArray(actual, expected) : actual === expected;
-    if (!matches) return fail("MODEL_MANIFEST_INVALID", `Model architecture field ${name} does not match format 1`);
+    if (!matches) return fail("MODEL_MANIFEST_INVALID", `Model architecture field ${name} does not match format 2`);
   }
   const width: unknown = Reflect.get(architecture, "hiddenSize");
-  if (typeof width !== "number" || !Number.isInteger(width) || width < 1 || width > 128
-    || Reflect.get(architecture, "embeddingSize") !== width) {
-    return fail("MODEL_MANIFEST_INVALID", "Model embedding and hidden widths must match and be integers from 1 to 128");
+  if (
+    typeof width !== "number"
+    || !Number.isInteger(width)
+    || width < 16
+    || width > 128
+    || width % 4 !== 0
+    || Reflect.get(architecture, "embeddingSize") !== width
+  ) {
+    return fail("MODEL_MANIFEST_INVALID", "Model width must be a multiple of 4 between 16 and 128");
   }
   const expectedLayout = tensorLayout(width);
-  if (byteLength !== expectedLayout.byteLength || expectedLayout.byteLength > 5_000_000) {
-    return fail("MODEL_MANIFEST_INVALID", "Model byte length does not match its architecture or exceeds the weight limit");
+  if (
+    i8ByteLength !== expectedLayout.i8ByteLength
+    || byteLength !== expectedLayout.byteLength
+    || expectedLayout.byteLength > MAX_MODEL_BYTES
+  ) {
+    return fail("MODEL_MANIFEST_INVALID", "Model byte length does not match its architecture or exceeds the 1MB limit");
   }
 
   const tensors = Reflect.get(value, "tensors");
@@ -251,7 +298,7 @@ function parseManifest(value: unknown): Result<ModelManifest> {
     || Array.isArray(tensors)
     || !hasKeys(tensors, Object.keys(expectedLayout.tensors))
   ) {
-    return fail("MODEL_MANIFEST_INVALID", "Model manifest tensor fields do not match format 1");
+    return fail("MODEL_MANIFEST_INVALID", "Model manifest tensor fields do not match format 2");
   }
   for (const [name, expected] of Object.entries(expectedLayout.tensors)) {
     const tensor = Reflect.get(tensors, name);
@@ -259,24 +306,28 @@ function parseManifest(value: unknown): Result<ModelManifest> {
       typeof tensor !== "object"
       || tensor === null
       || Array.isArray(tensor)
-      || !hasKeys(tensor, ["shape", "offset"])
+      || !hasKeys(tensor, ["dtype", "shape", "byteOffset", "byteLength"])
     ) {
       return fail("MODEL_MANIFEST_INVALID", `Model tensor ${name} is malformed`);
     }
     if (
-      Reflect.get(tensor, "offset") !== expected.offset
+      Reflect.get(tensor, "dtype") !== expected.dtype
+      || Reflect.get(tensor, "byteOffset") !== expected.byteOffset
+      || Reflect.get(tensor, "byteLength") !== expected.byteLength
       || !sameArray(Reflect.get(tensor, "shape"), expected.shape)
     ) {
-      return fail("MODEL_MANIFEST_INVALID", `Model tensor ${name} layout does not match format 1`);
+      return fail("MODEL_MANIFEST_INVALID", `Model tensor ${name} layout does not match format 2`);
     }
   }
 
   return {
     ok: true,
     value: {
-      format: 1,
+      format: 2,
+      precision: "int8",
       architecture: { ...ARCHITECTURE, embeddingSize: width, hiddenSize: width },
       labels: MODEL_LABELS,
+      i8ByteLength: expectedLayout.i8ByteLength,
       byteLength: expectedLayout.byteLength,
       sha256,
       tensors: expectedLayout.tensors,

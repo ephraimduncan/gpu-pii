@@ -1,22 +1,24 @@
 {
-  "format": 1,
+  "format": 2,
+  "precision": "int8",
   "architecture": {
-    "vocabSize": 8744,
-    "embeddingSize": 96,
-    "hiddenSize": 96,
-    "featureCount": 6,
+    "vocabSize": 7792,
+    "embeddingSize": 64,
+    "hiddenSize": 64,
+    "featureCount": 8,
     "convKernelSize": 3,
     "convDilations": [
       1,
       2,
       4,
       8,
-      16
+      16,
+      32
     ],
     "classCount": 17,
     "windowSize": 512,
-    "coreSize": 450,
-    "haloSize": 31
+    "coreSize": 386,
+    "haloSize": 63
   },
   "labels": [
     "O",
@@ -37,98 +39,280 @@
     "B-IP_ADDRESS",
     "I-IP_ADDRESS"
   ],
-  "byteLength": 3919172,
-  "sha256": "5b49b9c81391ff3c1937a6058aadf3bede866482225397846e77dee76f529654",
+  "i8ByteLength": 572416,
+  "byteLength": 614160,
+  "sha256": "14c8b489c12e33381b66c14a539832e83b8e72a75ead5b21aeaf44a5046184e0",
   "tensors": {
     "embedding": {
+      "dtype": "int8",
       "shape": [
-        8744,
-        96
+        7792,
+        64
       ],
-      "offset": 0
+      "byteOffset": 0,
+      "byteLength": 498688
     },
     "conv0Weight": {
+      "dtype": "int8",
       "shape": [
-        96,
-        96,
-        3
+        64,
+        3,
+        64
       ],
-      "offset": 839424
-    },
-    "conv0Bias": {
-      "shape": [
-        96
-      ],
-      "offset": 867072
+      "byteOffset": 498688,
+      "byteLength": 12288
     },
     "conv1Weight": {
+      "dtype": "int8",
       "shape": [
-        96,
-        96,
-        3
+        64,
+        3,
+        64
       ],
-      "offset": 867168
-    },
-    "conv1Bias": {
-      "shape": [
-        96
-      ],
-      "offset": 894816
+      "byteOffset": 510976,
+      "byteLength": 12288
     },
     "conv2Weight": {
+      "dtype": "int8",
       "shape": [
-        96,
-        96,
-        3
+        64,
+        3,
+        64
       ],
-      "offset": 894912
-    },
-    "conv2Bias": {
-      "shape": [
-        96
-      ],
-      "offset": 922560
+      "byteOffset": 523264,
+      "byteLength": 12288
     },
     "conv3Weight": {
+      "dtype": "int8",
       "shape": [
-        96,
-        96,
-        3
+        64,
+        3,
+        64
       ],
-      "offset": 922656
-    },
-    "conv3Bias": {
-      "shape": [
-        96
-      ],
-      "offset": 950304
+      "byteOffset": 535552,
+      "byteLength": 12288
     },
     "conv4Weight": {
+      "dtype": "int8",
       "shape": [
-        96,
-        96,
-        3
+        64,
+        3,
+        64
       ],
-      "offset": 950400
+      "byteOffset": 547840,
+      "byteLength": 12288
+    },
+    "conv5Weight": {
+      "dtype": "int8",
+      "shape": [
+        64,
+        3,
+        64
+      ],
+      "byteOffset": 560128,
+      "byteLength": 12288
+    },
+    "embeddingScale": {
+      "dtype": "float32",
+      "shape": [
+        7792
+      ],
+      "byteOffset": 572416,
+      "byteLength": 31168
+    },
+    "embedNormWeight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 603584,
+      "byteLength": 256
+    },
+    "conv0Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 603840,
+      "byteLength": 256
+    },
+    "conv0Bias": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 604096,
+      "byteLength": 256
+    },
+    "norm0Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 604352,
+      "byteLength": 256
+    },
+    "conv1Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 604608,
+      "byteLength": 256
+    },
+    "conv1Bias": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 604864,
+      "byteLength": 256
+    },
+    "norm1Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 605120,
+      "byteLength": 256
+    },
+    "conv2Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 605376,
+      "byteLength": 256
+    },
+    "conv2Bias": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 605632,
+      "byteLength": 256
+    },
+    "norm2Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 605888,
+      "byteLength": 256
+    },
+    "conv3Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 606144,
+      "byteLength": 256
+    },
+    "conv3Bias": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 606400,
+      "byteLength": 256
+    },
+    "norm3Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 606656,
+      "byteLength": 256
+    },
+    "conv4Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 606912,
+      "byteLength": 256
     },
     "conv4Bias": {
+      "dtype": "float32",
       "shape": [
-        96
+        64
       ],
-      "offset": 978048
+      "byteOffset": 607168,
+      "byteLength": 256
+    },
+    "norm4Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 607424,
+      "byteLength": 256
+    },
+    "conv5Scale": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 607680,
+      "byteLength": 256
+    },
+    "conv5Bias": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 607936,
+      "byteLength": 256
+    },
+    "norm5Weight": {
+      "dtype": "float32",
+      "shape": [
+        64
+      ],
+      "byteOffset": 608192,
+      "byteLength": 256
     },
     "classifierWeight": {
+      "dtype": "float32",
       "shape": [
         17,
-        96
+        64
       ],
-      "offset": 978144
+      "byteOffset": 608448,
+      "byteLength": 4352
     },
     "classifierBias": {
+      "dtype": "float32",
       "shape": [
         17
       ],
-      "offset": 979776
+      "byteOffset": 612800,
+      "byteLength": 68
+    },
+    "crfStart": {
+      "dtype": "float32",
+      "shape": [
+        17
+      ],
+      "byteOffset": 612868,
+      "byteLength": 68
+    },
+    "crfTrans": {
+      "dtype": "float32",
+      "shape": [
+        17,
+        17
+      ],
+      "byteOffset": 612936,
+      "byteLength": 1156
+    },
+    "crfEnd": {
+      "dtype": "float32",
+      "shape": [
+        17
+      ],
+      "byteOffset": 614092,
+      "byteLength": 68
     }
   }
 }

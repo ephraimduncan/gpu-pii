@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A 3.9MB PII detector that runs on WebGPU in your browser. Text stays on your device.">
+  <meta name="description" content="A 614KB PII detector that runs on WebGPU in your browser. Text stays on your device.">
   <title>gpu-pii · on-device PII detection</title>
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,11 +17,11 @@
   <main>
     <section class="intro">
       <h1>Find personal information in text without sending the text anywhere.</h1>
-      <p class="lede">A 3.9MB model, trained from scratch, runs on WebGPU inside your browser and marks names, contact details, identifiers, and card numbers as you type. There is no inference server, no analytics, and no CPU fallback. It is an experiment: it can miss sensitive text and mark ordinary text, so treat unmarked text as unverified.</p>
+      <p class="lede">A 614KB INT8 model, trained from scratch, runs on WebGPU inside your browser and marks names, contact details, identifiers, and card numbers as you type. There is no inference server, no analytics, and no CPU fallback. It is an experiment: it can miss sensitive text and mark ordinary text, so treat unmarked text as unverified.</p>
       <dl class="spec">
-        <div><dt>Weights</dt><dd>3.92<span>MB float32</span></dd></div>
-        <div><dt>Held-out F1</dt><dd>98.51<span>%</span></dd></div>
-        <div><dt>Unfamiliar F1</dt><dd>84.51<span>%</span></dd></div>
+        <div><dt>Weights</dt><dd>614<span>KB int8</span></dd></div>
+        <div><dt>Held-out F1</dt><dd>99.09<span>%</span></dd></div>
+        <div><dt>Unfamiliar F1</dt><dd>91.89<span>%</span></dd></div>
         <div><dt>Runtime</dt><dd>WebGPU<span>on device</span></dd></div>
       </dl>
     </section>
@@ -56,7 +56,7 @@
     <section class="section columns" id="api">
       <div class="section-head"><h2>API</h2></div>
       <div class="prose">
-        <p>The build writes a 23KB ES module to <code>dist/lib/gpu-pii.js</code> with TypeScript declarations. <code>createDetector</code> fetches and verifies <code>model.json</code> and the sibling <code>model.bin</code>, then returns a detector or an explicit error. <code>detect</code> returns spans or an error; a device or inference failure is never an empty result. Call <code>dispose</code> to release GPU resources.</p>
+        <p>The build writes a 40KB ES module to <code>dist/lib/gpu-pii.js</code> with TypeScript declarations. <code>createDetector</code> fetches and verifies <code>model.json</code> and the sibling <code>model.bin</code>, then returns a detector or an explicit error. <code>detect</code> returns spans or an error; a device or inference failure is never an empty result. Call <code>dispose</code> to release GPU resources.</p>
       </div>
       <pre class="code"><code>import { createDetector } from 'gpu-pii'
 
