@@ -13,7 +13,7 @@ type Timing = {
 /** Progress and results from the isolated browser timing worker. */
 export type BenchmarkReply =
   | { readonly kind: "progress"; readonly message: string }
-  | { readonly kind: "result"; readonly timings: ReadonlyArray<Timing>; readonly adapter: string }
+  | { readonly kind: "result"; readonly loadMilliseconds: number; readonly timings: ReadonlyArray<Timing>; readonly adapter: string }
   | { readonly kind: "error"; readonly message: string };
 
 const send = (reply: BenchmarkReply): void => postMessage(reply);
@@ -33,7 +33,9 @@ self.onmessage = async ({ data }: MessageEvent<unknown>) => {
 
 async function run(modelUrl: string): Promise<BenchmarkReply> {
   send({ kind: "progress", message: "Loading and verifying the model…" });
+  const loadStart = performance.now();
   const loaded = await createDetector({ modelUrl });
+  const loadMilliseconds = performance.now() - loadStart;
   if (!loaded.ok) return { kind: "error", message: loaded.error.message };
 
   const detector = loaded.value;
@@ -64,7 +66,7 @@ async function run(modelUrl: string): Promise<BenchmarkReply> {
     const { vendor, architecture, device, fallback } = detector.info.adapter;
     const name = [vendor, architecture, device].filter(Boolean).join(" · ");
     const adapter = `${name || "Adapter details withheld by browser"}${fallback ? " · fallback adapter" : ""}`;
-    return { kind: "result", timings, adapter };
+    return { kind: "result", loadMilliseconds, timings, adapter };
   } finally {
     detector.dispose();
   }
@@ -75,4 +77,3 @@ function median(sorted: ReadonlyArray<number>): number {
   const right = sorted[Math.ceil((sorted.length - 1) / 2)] ?? 0;
   return (left + right) / 2;
 }
-
