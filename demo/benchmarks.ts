@@ -44,9 +44,10 @@ type LoadResult =
   | { readonly ok: true; readonly value: BenchmarkData }
   | { readonly ok: false; readonly message: string };
 
-type BarRow = {
+type TimingRow = {
   readonly name: string;
   readonly value: number | null;
+  readonly detail: string;
   readonly featured?: boolean;
 };
 
@@ -54,10 +55,25 @@ const TIMING_LENGTHS = [128, 1_024, 8_192, 32_768] as const;
 
 const percent = new Intl.NumberFormat(undefined, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const integer = new Intl.NumberFormat();
-const formatMilliseconds = (value: number): string => `${value.toFixed(1)} ms`;
 
-/** Fill the score table, the method notes, and the chart section from the published benchmark file. */
-export async function mountBenchmarks(table: HTMLTableElement, notes: HTMLElement, charts: HTMLElement): Promise<void> {
+function formatMs(value: number): string {
+  return value < 10 ? `${value.toFixed(2)} ms` : `${value.toFixed(1)} ms`;
+}
+
+function formatThroughput(codeUnits: number, milliseconds: number): string {
+  if (milliseconds <= 0) return "";
+  const charsPerSec = codeUnits / (milliseconds / 1_000);
+  if (charsPerSec >= 1_000_000) return `${(charsPerSec / 1_000_000).toFixed(1)}M/s`;
+  return `${Math.round(charsPerSec / 1_000)}K/s`;
+}
+
+/** Populate the dataset tabs, exact-entity table, live device timing chart, and method notes. */
+export async function mountBenchmarks(
+  table: HTMLTableElement,
+  tabs: HTMLElement,
+  notes: HTMLElement,
+  charts: HTMLElement,
+): Promise<void> {
   const loaded = await loadData();
   if (!loaded.ok) {
     table.replaceChildren(caption(loaded.message));
@@ -65,51 +81,166 @@ export async function mountBenchmarks(table: HTMLTableElement, notes: HTMLElemen
     return;
   }
   const data = loaded.value;
-  const [first, ...rest] = data.sets;
-  if (first) scoreTable(table, first, data);
-  const method = data.methodology;
-  notes.replaceChildren(note(`${method.task} ${method.sampling} ${method.evaluation} ${method.records}`), note(method.limits.join(" ")));
-  charts.replaceChildren(...rest.map((set) => f1Chart(set)), timingChart());
+  let selected = 0;
+
+  const buttons = data.sets.map((set, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.role = "tab";
+    button.className = "dataset-tab";
+    button.setAttribute("aria-selected", String(index === selected));
+    button.tabIndex = index === selected ? 0 : -1;
+
+    const score = document.createElement("span");
+    score.textContent = percent.format(set.total.f1);
+    button.append(`${shortSetLabel(set.label)} `, score);
+
+    button.onclick = () => select(index);
+    button.onkeydown = (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Home" && event.key !== "End") return;
+      event.preventDefault();
+      const next =
+        event.key === "Home" ? 0
+          : event.key === "End" ? data.sets.length - 1
+            : (index + (event.key === "ArrowRight" ? 1 : -1) + data.sets.length) % data.sets.length;
+      select(next);
+      buttons[next]?.focus();
+    };
+    return button;
+  });
+
+  function select(index: number): void {
+    const set = data.sets[index];
+    if (!set) return;
+    selected = index;
+    for (const [i, button] of buttons.entries()) {
+      const active = i === index;
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+    }
+    scoreTable(table, set, data);
+  }
+
+  tabs.replaceChildren(...buttons);
+  select(0);
+  charts.replaceChildren(timingChart());
+  renderMethodNotes(notes, data.methodology);
+}
+
+function shortSetLabel(label: string): string {
+  if (label.includes("Nemotron")) return "Nemotron-PII";
+  if (label.includes("generated")) return "Generated";
+  if (label.includes("challenge")) return "Challenges";
+  return label;
 }
 
 function scoreTable(table: HTMLTableElement, set: BenchmarkSet, data: BenchmarkData): void {
   const head = document.createElement("thead");
-  head.append(row("th", ["category", "found", "correct", "F1", "missed", "false alarms", "entities"]));
+  head.append(headerRow(["category", "found", "correct", "F1", "missed", "false alarms", "entities"]));
+
   const body = document.createElement("tbody");
   for (const score of set.categories) {
-    body.append(row("td", [score.label.toLowerCase(), percent.format(score.recall), percent.format(score.precision), percent.format(score.f1), integer.format(score.fn), integer.format(score.fp), integer.format(score.gold)]));
+    body.append(scoreRow(score.label.toLowerCase(), score));
   }
+
   const foot = document.createElement("tfoot");
-  foot.append(row("td", ["all categories", percent.format(set.total.recall), percent.format(set.total.precision), percent.format(set.total.f1), integer.format(set.total.fn), integer.format(set.total.fp), integer.format(set.total.gold)]));
+  foot.append(scoreRow("all categories", set.total));
 
   const source = document.createElement("a");
   source.href = set.sourceUrl;
   source.textContent = set.source;
-  foot.append(wideRow("source", [source, ` · ${integer.format(set.documents)} synthetic documents · ${integer.format(set.negativeDocumentsWithFalsePositives)} of ${integer.format(set.negativeDocuments)} entity-free documents had a false positive · ${integer.format(set.ignoredPredictions)} predictions in ignored annotation regions were not scored`]));
+  const ignoredNote = set.ignoredPredictions > 0
+    ? ` · ${integer.format(set.ignoredPredictions)} predictions in ignored annotation regions were not scored`
+    : "";
+  foot.append(wideRow("source", [
+    source,
+    ` · ${integer.format(set.documents)} synthetic documents · ${integer.format(set.negativeDocumentsWithFalsePositives)} of ${integer.format(set.negativeDocuments)} entity-free documents had a false positive${ignoredNote}`,
+  ]));
 
   const hash = document.createElement("code");
   hash.textContent = data.model.sha256;
   const params = data.model.parameters ?? Math.floor(data.model.weightsBytes / 4);
   const sizeText = data.model.weightsBytes < 1_000_000
-    ? `${(data.model.weightsBytes / 1_000).toFixed(0)}KB`
-    : `${(data.model.weightsBytes / 1_000_000).toFixed(2)}MB`;
-  foot.append(wideRow("model", [`${integer.format(params)} ${data.model.precision} parameters · ${sizeText} · epoch ${data.model.checkpointEpoch} · measured ${data.measuredAt} · sha256 `, hash]));
+    ? `${(data.model.weightsBytes / 1_000).toFixed(0)} KB`
+    : `${(data.model.weightsBytes / 1_000_000).toFixed(2)} MB`;
+  foot.append(wideRow("model", [
+    `${integer.format(params)} ${data.model.precision} parameters · ${sizeText} · epoch ${data.model.checkpointEpoch} · measured ${data.measuredAt} · sha256 `,
+    hash,
+  ]));
 
   table.replaceChildren(caption(`Exact-entity scores on ${integer.format(set.documents)} ${sentenceCase(set.label)} documents`), head, body, foot);
 }
 
-function f1Chart(set: BenchmarkSet): HTMLElement {
-  const rows: BarRow[] = [
-    { name: "all categories", value: set.total.f1, featured: true },
-    ...set.categories.map((score) => ({ name: score.label.toLowerCase(), value: score.f1 })),
+function headerRow(values: ReadonlyArray<string>): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  for (const value of values) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = value;
+    tr.append(th);
+  }
+  return tr;
+}
+
+function scoreRow(label: string, score: Score): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  const th = document.createElement("th");
+  th.scope = "row";
+  th.textContent = label;
+  tr.append(th);
+
+  const cells: Array<string | HTMLElement> = [
+    percent.format(score.recall),
+    percent.format(score.precision),
+    f1Cell(score.f1),
+    integer.format(score.fn),
+    integer.format(score.fp),
+    integer.format(score.gold),
   ];
-  const figure = barChart(`Exact-entity F1 · ${sentenceCase(set.label)}`, `${integer.format(set.documents)} synthetic documents · higher is better`);
-  figure.append(chartBody(rows, 1, (value) => percent.format(value)));
-  const source = document.createElement("a");
-  source.href = set.sourceUrl;
-  source.textContent = set.source;
-  figure.append(note([source, ` · ${integer.format(set.total.fp)} false positives and ${integer.format(set.total.fn)} misses across ${integer.format(set.total.gold)} entities. ${integer.format(set.negativeDocumentsWithFalsePositives)} of ${integer.format(set.negativeDocuments)} entity-free documents had a false positive.`]));
-  return figure;
+  for (const content of cells) {
+    const td = document.createElement("td");
+    td.append(content);
+    tr.append(td);
+  }
+  return tr;
+}
+
+function f1Cell(value: number): HTMLElement {
+  const wrap = document.createElement("span");
+  wrap.className = "f1-cell";
+  const track = document.createElement("span");
+  track.className = "f1-track";
+  track.setAttribute("aria-hidden", "true");
+  const fill = document.createElement("span");
+  fill.className = "f1-fill";
+  fill.style.width = `${Math.max(0, Math.min(1, value)) * 100}%`;
+  track.append(fill);
+  wrap.append(track, percent.format(value));
+  return wrap;
+}
+
+function renderMethodNotes(container: HTMLElement, method: BenchmarkData["methodology"]): void {
+  const methodCol = document.createElement("div");
+  const methodTitle = document.createElement("h3");
+  methodTitle.textContent = "Methodology";
+  const p1 = document.createElement("p");
+  p1.textContent = `${method.task} ${method.sampling}`;
+  const p2 = document.createElement("p");
+  p2.textContent = `${method.evaluation} ${method.records}`;
+  methodCol.append(methodTitle, p1, p2);
+
+  const limitsCol = document.createElement("div");
+  const limitsTitle = document.createElement("h3");
+  limitsTitle.textContent = "Limits";
+  const list = document.createElement("ul");
+  list.className = "method-list";
+  for (const text of method.limits) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    list.append(li);
+  }
+  limitsCol.append(limitsTitle, list);
+  container.replaceChildren(methodCol, limitsCol);
 }
 
 /** Lower the leading capital of a data label so it reads inside a sentence; later capitals such as "PII" stay. */
@@ -118,17 +249,30 @@ function sentenceCase(label: string): string {
 }
 
 function timingChart(): HTMLElement {
-  const figure = barChart("Inference time on this device", "median of 10 detect calls · lower is better");
+  const figure = document.createElement("figure");
+  figure.className = "bar-chart";
+
+  const head = document.createElement("figcaption");
+  const title = document.createElement("b");
+  title.textContent = "Inference time on this device";
+  const detail = document.createElement("span");
+  detail.textContent = "median of 10 detect calls · lower is better";
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "Run on this device";
-  figure.querySelector("figcaption")?.append(button);
-  const idle: BarRow[] = TIMING_LENGTHS.map((codeUnits) => ({ name: `${integer.format(codeUnits)} UTF-16 units`, value: null }));
-  let body = chartBody(idle, null, formatMilliseconds);
+  head.append(title, detail, button);
+  figure.append(head);
+
+  const idle: TimingRow[] = TIMING_LENGTHS.map((codeUnits) => ({
+    name: `${integer.format(codeUnits)} UTF-16 units`,
+    value: null,
+    detail: "—",
+  }));
+  let body = timingBody(idle, null);
   const status = note("Loads the current model in a separate worker, warms up each length once, then times 10 complete detect calls at 128, 1,024, 8,192, and 32,768 UTF-16 units of fixed, non-sensitive text. Model download, setup, and warmup are excluded. There is no CPU baseline.");
   figure.append(body, status);
-  let worker: Worker | undefined;
 
+  let worker: Worker | undefined;
   button.onclick = () => {
     worker?.terminate();
     const current = new Worker(new URL("./benchmark-worker.ts", import.meta.url), { type: "module" });
@@ -148,15 +292,20 @@ function timingChart(): HTMLElement {
         status.textContent = `Benchmark did not run: ${data.message}`;
         return;
       }
-      const peak = Math.max(...data.timings.map(({ p95Milliseconds }) => p95Milliseconds), 1);
-      const next = chartBody(
-        data.timings.map((timing) => ({ name: `${integer.format(timing.codeUnits)} UTF-16 units`, value: timing.medianMilliseconds, featured: timing.codeUnits === 8_192 })),
+      const peak = Math.max(...data.timings.map(({ medianMilliseconds }) => medianMilliseconds), 0.1);
+      const next = timingBody(
+        data.timings.map((timing) => ({
+          name: `${integer.format(timing.codeUnits)} UTF-16 units`,
+          value: timing.medianMilliseconds,
+          detail: `${formatMs(timing.medianMilliseconds)} · ${formatThroughput(timing.codeUnits, timing.medianMilliseconds)}`,
+          featured: timing.codeUnits === 32_768,
+        })),
         peak,
-        formatMilliseconds,
       );
       body.replaceWith(next);
       body = next;
-      status.textContent = `Measured with ${data.adapter}. p95: ${data.timings.map((timing) => `${integer.format(timing.codeUnits)} units ${formatMilliseconds(timing.p95Milliseconds)}`).join(", ")}. GPU resources released.`;
+      const p95Summary = data.timings.map((timing) => `${integer.format(timing.codeUnits)} units ${formatMs(timing.p95Milliseconds)}`).join(", ");
+      status.textContent = `Loaded in ${formatMs(data.loadMilliseconds)} · ${data.adapter}. p95: ${p95Summary}. GPU resources released.`;
     };
     current.onerror = () => {
       current.terminate();
@@ -170,20 +319,7 @@ function timingChart(): HTMLElement {
   return figure;
 }
 
-function barChart(title: string, meta: string): HTMLElement {
-  const figure = document.createElement("figure");
-  figure.className = "bar-chart";
-  const caption = document.createElement("figcaption");
-  const name = document.createElement("b");
-  name.textContent = title;
-  const detail = document.createElement("span");
-  detail.textContent = meta;
-  caption.append(name, detail);
-  figure.append(caption);
-  return figure;
-}
-
-function chartBody(rows: ReadonlyArray<BarRow>, max: number | null, format: (value: number) => string): HTMLElement {
+function timingBody(rows: ReadonlyArray<TimingRow>, max: number | null): HTMLElement {
   const list = document.createElement("div");
   list.className = "bar-rows";
   for (const row of rows) {
@@ -195,14 +331,14 @@ function chartBody(rows: ReadonlyArray<BarRow>, max: number | null, format: (val
     const meter = document.createElement("span");
     meter.className = "bar-meter";
     meter.setAttribute("role", "img");
-    meter.setAttribute("aria-label", row.value === null ? "not measured" : format(row.value));
+    meter.setAttribute("aria-label", row.value === null ? "not measured" : row.detail);
     const fill = document.createElement("span");
     fill.className = "bar-fill";
-    if (row.value !== null && max !== null) fill.style.width = `${(row.value / max) * 100}%`;
+    if (row.value !== null && max !== null) fill.style.width = `${Math.max(2, (row.value / max) * 100)}%`;
     meter.append(fill);
     const value = document.createElement("span");
     value.className = "bar-value";
-    value.textContent = row.value === null ? "—" : format(row.value);
+    value.textContent = row.detail;
     item.append(name, meter, value);
     list.append(item);
   }
@@ -221,17 +357,6 @@ function caption(text: string): HTMLTableCaptionElement {
   const element = document.createElement("caption");
   element.textContent = text;
   return element;
-}
-
-function row(cell: "th" | "td", values: ReadonlyArray<string>): HTMLTableRowElement {
-  const tr = document.createElement("tr");
-  for (const [index, value] of values.entries()) {
-    const element = document.createElement(index === 0 ? "th" : cell);
-    if (index === 0) element.scope = cell === "th" ? "col" : "row";
-    element.textContent = value;
-    tr.append(element);
-  }
-  return tr;
 }
 
 function wideRow(label: string, content: ReadonlyArray<string | HTMLElement>): HTMLTableRowElement {

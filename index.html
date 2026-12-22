@@ -3,26 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A 614KB PII detector that runs on WebGPU in your browser. Text stays on your device.">
+  <meta name="description" content="A 614 KB INT8 PII detector that runs on WebGPU in your browser. Text stays on your device.">
   <title>gpu-pii · on-device PII detection</title>
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+  <a class="skip-link" href="#demo">Skip to demo</a>
+
   <header class="masthead">
-    <a class="wordmark" href="/">gpu-pii</a>
-    <nav aria-label="Sections"><a href="#demo">Demo</a><a href="#scores">Scores</a><a href="#api">API</a></nav>
+    <div class="brand">
+      <a class="wordmark" href="/">gpu-pii</a>
+      <span class="format-tag">format 2</span>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#model">Model</a>
+      <a href="#scores">Scores</a>
+      <a href="#api">API</a>
+      <a href="https://github.com/ephraimduncan/gpu-pii" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
   </header>
 
   <main>
     <section class="intro">
       <h1>Find personal information in text without sending the text anywhere.</h1>
-      <p class="lede">A 614KB INT8 model, trained from scratch, runs on WebGPU inside your browser and marks names, contact details, identifiers, and card numbers as you type. There is no inference server, no analytics, and no CPU fallback. It is an experiment: it can miss sensitive text and mark ordinary text, so treat unmarked text as unverified.</p>
+      <p class="lede">A 614 KB INT8 neural model, trained from scratch, runs on WebGPU inside your browser and marks names, contact details, identifiers, and card numbers as you type. No server, no analytics, and no CPU fallback. It is an experiment: it can miss sensitive text and mark ordinary text, so treat unmarked text as unverified.</p>
       <dl class="spec">
-        <div><dt>Weights</dt><dd>614<span>KB int8</span></dd></div>
-        <div><dt>Held-out F1</dt><dd>99.09<span>%</span></dd></div>
-        <div><dt>Unfamiliar F1</dt><dd>91.89<span>%</span></dd></div>
-        <div><dt>Runtime</dt><dd>WebGPU<span>on device</span></dd></div>
+        <div>
+          <dt>Weights</dt>
+          <dd>614 KB</dd>
+          <dd class="spec-note">int8 + CRF · 6.4× smaller</dd>
+        </div>
+        <div>
+          <dt>32K chars</dt>
+          <dd>1.4 ms</dd>
+          <dd class="spec-note">WebGPU prose · M5 Pro</dd>
+        </div>
+        <div>
+          <dt>Held-out F1</dt>
+          <dd>99.09%</dd>
+          <dd class="spec-note">2,000 Nemotron-PII docs</dd>
+        </div>
+        <div>
+          <dt>Unfamiliar F1</dt>
+          <dd>91.89%</dd>
+          <dd class="spec-note">97.1% recall · 52 docs</dd>
+        </div>
       </dl>
     </section>
 
@@ -30,35 +57,110 @@
       <div class="documents" id="files" role="group" aria-label="Public example documents"></div>
       <div class="panes">
         <div class="editor-pane">
-          <div class="pane-head"><span id="doc-name">…</span><span id="doc-meta" role="status">loading model…</span></div>
+          <div class="pane-head">
+            <span class="pane-title">
+              <span id="doc-name">…</span>
+              <span id="doc-meta" class="pane-meta" role="status">loading model…</span>
+            </span>
+            <div class="pane-actions">
+              <div class="segmented" role="group" aria-label="Editor view">
+                <button type="button" id="mode-inspect" aria-pressed="true">Inspect</button>
+                <button type="button" id="mode-redact" aria-pressed="false">Redact</button>
+              </div>
+              <button type="button" class="action-btn" id="copy-redacted" disabled>Copy redacted</button>
+            </div>
+          </div>
           <div class="highlight-editor">
             <pre id="highlight" aria-hidden="true"></pre>
             <textarea id="input" aria-label="Text to inspect" aria-describedby="scope" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <pre id="redacted" class="redacted-view" aria-label="Redacted preview" hidden></pre>
             <p id="error" class="error-message" role="alert"></p>
           </div>
         </div>
         <aside class="findings" aria-label="Detected entities">
           <div class="pane-head"><span>Findings</span><span id="doc-timing"></span></div>
-          <ul class="categories" id="categories"></ul>
+          <ul class="categories" id="categories" aria-label="Filter by category"></ul>
           <ol class="spans" id="spans"></ol>
         </aside>
       </div>
       <div class="statusbar"><span id="doc-note">…</span><span id="scope">A prediction, not permission to share.</span></div>
     </section>
 
-    <section class="section" id="scores">
-      <div class="section-head"><h2>Scores</h2></div>
-      <div class="table-scroll"><table class="score-table" id="score-table"><caption>Loading benchmark evidence…</caption></table></div>
-      <div id="score-notes"></div>
-      <div id="charts" class="charts"></div>
+    <section class="section" id="model">
+      <div class="section-head">
+        <h2>How Format 2 works</h2>
+        <p class="section-lede">Format 2 replaces the 3.92 MB float32 model with a 614 KB INT8 network and a linear-chain CRF. One WebGPU command submission runs the whole document through three compute shaders with packed INT8 weights and 16-token shared-memory tiles.</p>
+      </div>
+
+      <ol class="pipeline" aria-label="Inference pipeline">
+        <li>
+          <div class="stage-head"><span class="stage-name">Tokenize</span><span class="stage-spec">8 features / tok</span></div>
+          <p>Single-pass UTF-16 tokenizer writes double FNV-1a hashes, 3-char affixes, boundary code points, case and numeric class, and kind × length.</p>
+        </li>
+        <li>
+          <div class="stage-head"><span class="stage-name">Embed</span><span class="stage-spec">7,792 × 64 int8</span></div>
+          <p>Sums eight per-row quantized embedding lookups with <code>unpack4xI8</code> and runs fused RMSNorm on GPU.</p>
+        </li>
+        <li>
+          <div class="stage-head"><span class="stage-name">6× Dilated conv</span><span class="stage-spec">d = 1..32 · ±63 tok</span></div>
+          <p>Six kernel-3 residual blocks with SiLU, fused RMSNorm, cached residual adds, and 16-token shared-memory tiling.</p>
+        </li>
+        <li>
+          <div class="stage-head"><span class="stage-name">Classify + CRF</span><span class="stage-spec">17 BIO tags</span></div>
+          <p>Linear head scores 17 BIO tags on GPU. Register-unrolled Viterbi with O-dominance pruning resolves UTF-16 spans directly from the mapped buffer.</p>
+        </li>
+      </ol>
+
+      <div class="table-scroll delta-wrap">
+        <table class="score-table delta-table">
+          <caption>Format 1 (FP32) vs Format 2 (INT8 + CRF)</caption>
+          <thead>
+            <tr>
+              <th scope="col">metric</th>
+              <th scope="col">format 1</th>
+              <th scope="col">format 2</th>
+              <th scope="col">change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">weights (<code>model.bin</code>)</th><td>3.92 MB</td><td class="emphasis">614 KB</td><td>6.4× smaller</td></tr>
+            <tr><th scope="row">standalone bundle</th><td>3.94 MB</td><td class="emphasis">660 KB</td><td>6.0× smaller</td></tr>
+            <tr><th scope="row">cold startup (med / p95)</th><td>21.4 / 905.6 ms</td><td class="emphasis">4.3 / 11.5 ms</td><td>5.0× / 78.7× faster</td></tr>
+            <tr><th scope="row">32K chars · prose (med / p95)</th><td>10.9 / 11.7 ms</td><td class="emphasis">1.4 / 1.6 ms</td><td>7.8× faster · 23.4M/s</td></tr>
+            <tr><th scope="row">32K chars · JSON (med / p95)</th><td>31.2 / 33.6 ms</td><td class="emphasis">2.3 / 2.8 ms</td><td>13.5× faster · 14.2M/s</td></tr>
+            <tr><th scope="row">32K chars · unicode (med / p95)</th><td>15.0 / 19.2 ms</td><td class="emphasis">1.7 / 1.8 ms</td><td>8.8× faster · 19.3M/s</td></tr>
+            <tr><th scope="row">held-out Nemotron-PII F1</th><td>98.51%</td><td class="emphasis">99.09%</td><td>+0.58 pt · 2/342 neg FP</td></tr>
+            <tr><th scope="row">isolated generated F1</th><td>91.89%</td><td class="emphasis">100.00%</td><td>+8.11 pt · 0 FP / 0 FN</td></tr>
+            <tr><th scope="row">unfamiliar challenges F1</th><td>84.51%</td><td class="emphasis">91.89%</td><td>+7.38 pt · 97.1% recall</td></tr>
+            <tr><th scope="row">PyTorch ↔ WebGPU parity</th><td>3,052 / 3,052</td><td class="emphasis">3,052 / 3,052</td><td>0 diffs · 6.7e-6 max err</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="bar-chart-note">Reference timings measured on Apple M5 Pro (Metal 3, Brave 159) with an idle GPU. Use the timing benchmark below to measure your own device.</p>
     </section>
 
-    <section class="section columns" id="api">
-      <div class="section-head"><h2>API</h2></div>
-      <div class="prose">
-        <p>The build writes a 40KB ES module to <code>dist/lib/gpu-pii.js</code> with TypeScript declarations. <code>createDetector</code> fetches and verifies <code>model.json</code> and the sibling <code>model.bin</code>, then returns a detector or an explicit error. <code>detect</code> returns spans or an error; a device or inference failure is never an empty result. Call <code>dispose</code> to release GPU resources.</p>
+    <section class="section" id="scores">
+      <div class="scores-head">
+        <h2>Scores</h2>
+        <div class="dataset-tabs" id="dataset-tabs" role="tablist" aria-label="Evaluation datasets"></div>
       </div>
-      <pre class="code"><code>import { createDetector } from 'gpu-pii'
+      <div class="table-scroll"><table class="score-table" id="score-table"><caption>Loading benchmark evidence…</caption></table></div>
+      <div id="charts" class="charts"></div>
+      <div id="score-notes" class="method-grid"></div>
+    </section>
+
+    <section class="section api-section" id="api">
+      <div class="section-head"><h2>API</h2></div>
+      <div class="api-body">
+        <div class="prose">
+          <p>The build writes a 40 KB ES module to <code>dist/lib/gpu-pii.js</code> with TypeScript declarations (660 KB total with <code>model.json</code> and <code>model.bin</code>). <code>createDetector</code> fetches the weights, checks their SHA-256 hash, compiles three WebGPU pipelines, and returns a detector or an explicit error. <code>detect</code> returns UTF-16 spans or an error; a device or inference failure is never an empty result. Call <code>dispose</code> to release GPU resources.</p>
+        </div>
+        <div class="code-shell">
+          <div class="code-head">
+            <span>ES module · 40 KB</span>
+            <button type="button" class="action-btn" id="copy-api">Copy</button>
+          </div>
+          <pre class="code" id="api-code"><code>import { createDetector } from 'gpu-pii'
 
 const loaded = await createDetector({ modelUrl: '/model.json' })
 if (!loaded.ok) throw new Error(loaded.error.message)
@@ -66,12 +168,16 @@ if (!loaded.ok) throw new Error(loaded.error.message)
 const result = await loaded.value.detect(text)
 <span class="comment">// { ok: true, value: Span[] } | { ok: false, error: { code, message } }
 // Span = { label, start, end }   UTF-16 offsets, end exclusive
-// label: PERSON | EMAIL | PHONE | ADDRESS | DATE_OF_BIRTH | US_SSN | PAYMENT_CARD | IP_ADDRESS</span></code></pre>
+// label: PERSON | EMAIL | PHONE | ADDRESS | DATE_OF_BIRTH | US_SSN | PAYMENT_CARD | IP_ADDRESS</span>
+
+loaded.value.dispose()</code></pre>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Experimental software by <a href="https://ephraimduncan.com">Ephraim Duncan</a>. Inspired by <a href="https://gpu-lexer.vercel.app/">gpu-lexer</a>. Type: <a href="/fonts/LICENSE.txt">Geist</a>. Training data: <a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">NVIDIA Nemotron-PII</a>, CC BY 4.0.</p>
+    <p>Experimental software by <a href="https://ephraimduncan.com">Ephraim Duncan</a>. <a href="https://github.com/ephraimduncan/gpu-pii" target="_blank" rel="noopener noreferrer">Source on GitHub</a>. Inspired by <a href="https://gpu-lexer.vercel.app/">gpu-lexer</a>. Type: <a href="/fonts/LICENSE.txt">Geist</a>. Training data: <a href="https://huggingface.co/datasets/nvidia/Nemotron-PII">NVIDIA Nemotron-PII</a>, CC BY 4.0.</p>
   </footer>
   <script type="module" src="/demo/main.ts"></script>
 </body>
