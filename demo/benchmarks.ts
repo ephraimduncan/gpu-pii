@@ -26,6 +26,7 @@ type BenchmarkData = {
   readonly model: {
     readonly sha256: string;
     readonly weightsBytes: number;
+    readonly parameters?: number;
     readonly precision: string;
     readonly checkpointEpoch: number;
   };
@@ -88,7 +89,11 @@ function scoreTable(table: HTMLTableElement, set: BenchmarkSet, data: BenchmarkD
 
   const hash = document.createElement("code");
   hash.textContent = data.model.sha256;
-  foot.append(wideRow("model", [`${integer.format(data.model.weightsBytes / 4)} ${data.model.precision} parameters · ${(data.model.weightsBytes / 1_000_000).toFixed(2)}MB · epoch ${data.model.checkpointEpoch} · measured ${data.measuredAt} · sha256 `, hash]));
+  const params = data.model.parameters ?? Math.floor(data.model.weightsBytes / 4);
+  const sizeText = data.model.weightsBytes < 1_000_000
+    ? `${(data.model.weightsBytes / 1_000).toFixed(0)}KB`
+    : `${(data.model.weightsBytes / 1_000_000).toFixed(2)}MB`;
+  foot.append(wideRow("model", [`${integer.format(params)} ${data.model.precision} parameters · ${sizeText} · epoch ${data.model.checkpointEpoch} · measured ${data.measuredAt} · sha256 `, hash]));
 
   table.replaceChildren(caption(`Exact-entity scores on ${integer.format(set.documents)} ${sentenceCase(set.label)} documents`), head, body, foot);
 }
@@ -282,11 +287,13 @@ function parseModel(value: unknown): BenchmarkData["model"] | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const sha256 = Reflect.get(value, "sha256");
   const weightsBytes = Reflect.get(value, "weightsBytes");
+  const parameters = Reflect.get(value, "parameters");
   const precision = Reflect.get(value, "precision");
   const checkpointEpoch = Reflect.get(value, "checkpointEpoch");
+  const validParams = parameters === undefined || finite(parameters);
   return typeof sha256 === "string" && /^[0-9a-f]{64}$/.test(sha256)
-    && finite(weightsBytes) && typeof precision === "string" && finite(checkpointEpoch)
-    ? { sha256, weightsBytes, precision, checkpointEpoch }
+    && finite(weightsBytes) && validParams && typeof precision === "string" && finite(checkpointEpoch)
+    ? { sha256, weightsBytes, ...(parameters !== undefined ? { parameters } : {}), precision, checkpointEpoch }
     : null;
 }
 

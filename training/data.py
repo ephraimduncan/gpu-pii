@@ -170,6 +170,7 @@ def split_public_records(
     validation_count: int,
     test_count: int,
     seed: int,
+    include_remaining_train: bool = True,
 ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, int]]:
     """Assign complete public template families without split leakage."""
     for count in (train_count, validation_count, test_count):
@@ -193,6 +194,11 @@ def split_public_records(
         else:
             eligible_test.append(record)
     selected_test = _take_groups(_group_records(eligible_test, seed + 1), test_count, used_groups, used_texts)
+
+    if include_remaining_train:
+        extra_train = _take_groups(groups, len(train_rows) - len(selected_train), used_groups, used_texts)
+        selected_train.extend(extra_train)
+
     audit.update(
         {
             "official_train_candidates": len(train_rows),
@@ -209,10 +215,10 @@ def split_public_records(
         }
     )
 
-    counts = (len(selected_train), len(selected_validation), len(selected_test))
-    wanted = (train_count, validation_count, test_count)
-    if counts != wanted:
-        raise RuntimeError(f"not enough leakage-free public records: wanted {wanted}, found {counts}")
+    counts = (len(selected_validation), len(selected_test))
+    wanted = (validation_count, test_count)
+    if counts != wanted or len(selected_train) < train_count:
+        raise RuntimeError(f"not enough leakage-free public records: wanted >= {train_count}, {wanted}, found {len(selected_train)}, {counts}")
     return {
         "train": selected_train,
         "validation": selected_validation,

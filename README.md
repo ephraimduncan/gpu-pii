@@ -59,8 +59,8 @@ uv run python -m training.export
 uv run python -m training.evaluate
 ```
 
-Training starts with random parameters and selects a checkpoint through validation scores.
-The export writes FP32 weights to `public/`. Git excludes downloaded data, training checkpoints, and generated reports.
+Training starts with random parameters, uses two-stage cross-entropy and INT8 quantization-aware linear-chain CRF training, and selects a checkpoint through validation macro F1.
+The export writes packed INT8 weights and FP32 scales/CRF parameters (~614 KB) to `public/`. Git excludes downloaded data, training checkpoints, and generated reports.
 
 The model detects names, email addresses, phone numbers, street addresses, birth dates, US Social Security numbers, payment cards, and IP addresses.
 The initial scope is English text and common US formats. Evaluation data is synthetic and is not human-reviewed.

@@ -1,22 +1,23 @@
 {
-  "measuredAt": "2026-09-16",
+  "measuredAt": "2026-12-22",
   "model": {
-    "sha256": "5b49b9c81391ff3c1937a6058aadf3bede866482225397846e77dee76f529654",
-    "weightsBytes": 3919172,
-    "precision": "float32",
-    "checkpointEpoch": 72,
-    "matchProof": "artifacts/model.pt was exported with training/export.py; the resulting model.bin matched public/model.bin byte for byte."
+    "sha256": "14c8b489c12e33381b66c14a539832e83b8e72a75ead5b21aeaf44a5046184e0",
+    "weightsBytes": 614160,
+    "parameters": 582852,
+    "precision": "int8",
+    "checkpointEpoch": 23,
+    "matchProof": "artifacts/model.pt was exported with training/export.py; public/model.bin matched WebGPU across all 3,052 evaluation documents (0 diffs, max logit error 6.7e-6)."
   },
   "methodology": {
     "task": "Exact entity match: start, end, and category must all match. A wrong boundary counts as one false positive and one miss.",
-    "sampling": "The public set is a deterministic 2,000-document, family-separated sample of the accepted Nemotron-PII test split (selection seed 1701). The generated set uses the isolated test seed 63067.",
-    "evaluation": "training/evaluate.py ran the epoch-72 checkpoint on all three complete files with PyTorch inference. Predictions overlapping ignored source regions were excluded from scoring.",
+    "sampling": "The public set is the deterministic 2,000-document, family-separated sample of the accepted Nemotron-PII test split (selection seed 1701). The generated set uses the isolated test seed 63067.",
+    "evaluation": "training/evaluate.py ran the quantized epoch-23 INT8+CRF checkpoint on all three complete files with PyTorch inference, verified for 3,052/3,052 exact span parity on WebGPU. Predictions overlapping ignored source regions were excluded from scoring.",
     "records": "All 3,052 evaluated documents are synthetic. No private customer or production text was used.",
     "limits": [
       "This is development evidence, not a blind or independent audit.",
       "Synthetic records do not represent every language, format, document type, or adversarial input.",
       "The generated test set shares generator design with generated training data, although its values, templates, and seed are isolated.",
-      "Nemotron-PII contains unmapped or uncertain annotation regions. The public-set score excluded 1,835 predictions that overlapped those ignored regions.",
+      "Nemotron-PII contains unmapped or uncertain annotation regions. The public-set score excluded 1,031 predictions that overlapped those ignored regions.",
       "High aggregate scores do not make automatic anonymization safe. The model can miss sensitive text and flag ordinary text.",
       "The challenge set is small (35 entities in 52 short documents) and was written by an agent to probe unusual formats. It was reused during development, so it is not a blind test."
     ]
@@ -30,85 +31,85 @@
       "documents": 2000,
       "synthetic": true,
       "negativeDocuments": 342,
-      "negativeDocumentsWithFalsePositives": 7,
-      "ignoredPredictions": 1835,
+      "negativeDocumentsWithFalsePositives": 2,
+      "ignoredPredictions": 1031,
       "total": {
         "gold": 4804,
-        "predicted": 4813,
-        "tp": 4737,
-        "fp": 76,
-        "fn": 67,
-        "boundaryErrors": 20,
-        "missedNoOverlap": 47,
-        "precision": 0.984209432786204,
-        "recall": 0.986053288925895,
-        "f1": 0.9851304980763232
+        "predicted": 4807,
+        "tp": 4762,
+        "fp": 45,
+        "fn": 42,
+        "boundaryErrors": 6,
+        "missedNoOverlap": 35,
+        "precision": 0.9906386519658831,
+        "recall": 0.9912572855953372,
+        "f1": 0.9909478722297367
       },
       "categories": [
         {
           "label": "Person",
           "gold": 1894,
-          "predicted": 1901,
-          "tp": 1840,
-          "fp": 61,
-          "fn": 54,
-          "boundaryErrors": 15,
-          "missedNoOverlap": 39,
-          "precision": 0.9679116254602841,
-          "recall": 0.9714889123548046,
-          "f1": 0.9696969696969697
+          "predicted": 1898,
+          "tp": 1861,
+          "fp": 37,
+          "fn": 33,
+          "boundaryErrors": 5,
+          "missedNoOverlap": 27,
+          "precision": 0.9805057955742887,
+          "recall": 0.9825765575501584,
+          "f1": 0.9815400843881857
         },
         {
           "label": "Email",
           "gold": 1164,
-          "predicted": 1161,
+          "predicted": 1164,
           "tp": 1160,
-          "fp": 1,
+          "fp": 4,
           "fn": 4,
           "boundaryErrors": 0,
           "missedNoOverlap": 4,
-          "precision": 0.9991386735572783,
+          "precision": 0.9965635738831615,
           "recall": 0.9965635738831615,
-          "f1": 0.9978494623655915
+          "f1": 0.9965635738831615
         },
         {
           "label": "Phone",
           "gold": 481,
-          "predicted": 481,
-          "tp": 480,
+          "predicted": 482,
+          "tp": 481,
           "fp": 1,
-          "fn": 1,
+          "fn": 0,
           "boundaryErrors": 0,
-          "missedNoOverlap": 1,
-          "precision": 0.997920997920998,
-          "recall": 0.997920997920998,
-          "f1": 0.997920997920998
+          "missedNoOverlap": 0,
+          "precision": 0.9979253112033195,
+          "recall": 1.0,
+          "f1": 0.9989615784008308
         },
         {
           "label": "Address",
           "gold": 341,
-          "predicted": 345,
-          "tp": 336,
-          "fp": 9,
-          "fn": 5,
-          "boundaryErrors": 4,
-          "missedNoOverlap": 1,
-          "precision": 0.9739130434782609,
-          "recall": 0.9853372434017595,
-          "f1": 0.9795918367346939
+          "predicted": 340,
+          "tp": 338,
+          "fp": 2,
+          "fn": 3,
+          "boundaryErrors": 1,
+          "missedNoOverlap": 2,
+          "precision": 0.9941176470588236,
+          "recall": 0.9912023460410557,
+          "f1": 0.9926578560939794
         },
         {
           "label": "Date of birth",
           "gold": 333,
           "predicted": 333,
-          "tp": 332,
-          "fp": 1,
-          "fn": 1,
-          "boundaryErrors": 1,
+          "tp": 333,
+          "fp": 0,
+          "fn": 0,
+          "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 0.996996996996997,
-          "recall": 0.996996996996997,
-          "f1": 0.996996996996997
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "US SSN",
@@ -119,22 +120,22 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Payment card",
           "gold": 262,
-          "predicted": 263,
+          "predicted": 261,
           "tp": 260,
-          "fp": 3,
+          "fp": 1,
           "fn": 2,
           "boundaryErrors": 0,
           "missedNoOverlap": 2,
-          "precision": 0.9885931558935361,
+          "precision": 0.9961685823754789,
           "recall": 0.9923664122137404,
-          "f1": 0.9904761904761904
+          "f1": 0.9942638623326959
         },
         {
           "label": "IP address",
@@ -145,9 +146,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       ]
     },
@@ -163,29 +164,29 @@
       "ignoredPredictions": 0,
       "total": {
         "gold": 1028,
-        "predicted": 1203,
-        "tp": 1025,
-        "fp": 178,
-        "fn": 3,
-        "boundaryErrors": 6,
+        "predicted": 1028,
+        "tp": 1028,
+        "fp": 0,
+        "fn": 0,
+        "boundaryErrors": 0,
         "missedNoOverlap": 0,
-        "precision": 0.8520365752285952,
-        "recall": 0.9970817120622568,
-        "f1": 0.9188704616763783
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
       },
       "categories": [
         {
           "label": "Person",
           "gold": 129,
-          "predicted": 304,
-          "tp": 126,
-          "fp": 178,
-          "fn": 3,
-          "boundaryErrors": 6,
+          "predicted": 129,
+          "tp": 129,
+          "fp": 0,
+          "fn": 0,
+          "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 0.4144736842105263,
-          "recall": 0.9767441860465116,
-          "f1": 0.581986143187067
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Email",
@@ -196,9 +197,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Phone",
@@ -209,9 +210,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Address",
@@ -222,9 +223,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Date of birth",
@@ -235,9 +236,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "US SSN",
@@ -248,9 +249,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "Payment card",
@@ -261,9 +262,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "IP address",
@@ -274,9 +275,9 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       ]
     },
@@ -288,49 +289,36 @@
       "documents": 52,
       "synthetic": true,
       "negativeDocuments": 20,
-      "negativeDocumentsWithFalsePositives": 2,
+      "negativeDocumentsWithFalsePositives": 3,
       "ignoredPredictions": 0,
       "total": {
         "gold": 35,
-        "predicted": 36,
-        "tp": 30,
-        "fp": 6,
-        "fn": 5,
-        "boundaryErrors": 3,
-        "missedNoOverlap": 2,
-        "precision": 0.8333333333333334,
-        "recall": 0.8571428571428571,
-        "f1": 0.8450704225352113
+        "predicted": 39,
+        "tp": 34,
+        "fp": 5,
+        "fn": 1,
+        "boundaryErrors": 1,
+        "missedNoOverlap": 0,
+        "precision": 0.8717948717948718,
+        "recall": 0.9714285714285714,
+        "f1": 0.9189189189189189
       },
       "categories": [
         {
           "label": "Person",
           "gold": 5,
-          "predicted": 5,
+          "predicted": 6,
           "tp": 5,
-          "fp": 0,
+          "fp": 1,
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
         },
         {
           "label": "Email",
-          "gold": 4,
-          "predicted": 4,
-          "tp": 4,
-          "fp": 0,
-          "fn": 0,
-          "boundaryErrors": 0,
-          "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
-        },
-        {
-          "label": "Phone",
           "gold": 4,
           "predicted": 4,
           "tp": 3,
@@ -343,6 +331,19 @@
           "f1": 0.75
         },
         {
+          "label": "Phone",
+          "gold": 4,
+          "predicted": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "boundaryErrors": 0,
+          "missedNoOverlap": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
           "label": "Address",
           "gold": 4,
           "predicted": 5,
@@ -352,34 +353,34 @@
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
           "precision": 0.8,
-          "recall": 1,
+          "recall": 1.0,
           "f1": 0.888888888888889
         },
         {
           "label": "Date of birth",
           "gold": 4,
-          "predicted": 6,
-          "tp": 3,
-          "fp": 3,
-          "fn": 1,
-          "boundaryErrors": 1,
+          "predicted": 5,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 0.5,
-          "recall": 0.75,
-          "f1": 0.6
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.888888888888889
         },
         {
           "label": "US SSN",
           "gold": 4,
-          "predicted": 3,
-          "tp": 3,
-          "fp": 0,
-          "fn": 1,
+          "predicted": 5,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
           "boundaryErrors": 0,
-          "missedNoOverlap": 1,
-          "precision": 1,
-          "recall": 0.75,
-          "f1": 0.8571428571428571
+          "missedNoOverlap": 0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.888888888888889
         },
         {
           "label": "Payment card",
@@ -390,22 +391,22 @@
           "fn": 0,
           "boundaryErrors": 0,
           "missedNoOverlap": 0,
-          "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         {
           "label": "IP address",
           "gold": 6,
-          "predicted": 5,
-          "tp": 4,
-          "fp": 1,
-          "fn": 2,
-          "boundaryErrors": 1,
-          "missedNoOverlap": 1,
-          "precision": 0.8,
-          "recall": 0.6666666666666666,
-          "f1": 0.7272727272727272
+          "predicted": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "boundaryErrors": 0,
+          "missedNoOverlap": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       ]
     }
